@@ -37,10 +37,10 @@ export function buildCurrentStateSnapshot({ estufas, jornadas, adelantos, precio
     resumen: {
       mis_kilos_acumulados: misKilos,
       precio_kg_actual: precioKgActual || DEFAULT_PRECIO_KG,
-      ganancia_bruta: Math.round(misKilos * (precioKgActual || DEFAULT_PRECIO_KG)),
+      tu_pago: Math.round(misKilos * (precioKgActual || DEFAULT_PRECIO_KG)),
       gasto_viajes: gastoViajes,
       total_adelantos: totalAdelantos,
-      saldo_neto:
+      libre_en_mano:
         Math.round(misKilos * (precioKgActual || DEFAULT_PRECIO_KG)) -
         gastoViajes -
         totalAdelantos,
@@ -63,7 +63,9 @@ export function buildCurrentStateSnapshot({ estufas, jornadas, adelantos, precio
 }
 
 /**
- * Parsea el JSON pegado por el usuario (soporta bloques ```json ... ```) y genera la vista previa.
+ * Parsea el JSON pegado por el usuario (soporta bloques ```json ... ```):
+ * - Modo estado completo / bloque con `estufas` y `jornadas`
+ * - Modo actualización diaria incremental
  */
 export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
   const trimmed = String(rawText || '').trim();
@@ -90,6 +92,44 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
     return { ok: false, error: 'El JSON debe ser un objeto { ... }.' };
   }
 
+  // Modo 1: Estado completo o bloque con `estufas` + `jornadas`
+  const isFullStateBlock =
+    Array.isArray(data.jornadas) ||
+    (data.config && Array.isArray(data.estufas));
+
+  if (isFullStateBlock) {
+    const estufasList = Array.isArray(data.estufas) ? data.estufas : [];
+    const jornadasList = Array.isArray(data.jornadas) ? data.jornadas : [];
+    const adelantosList = Array.isArray(data.adelantos) ? data.adelantos : [];
+    const cargasList = Array.isArray(data.cargas) ? data.cargas : [];
+    const precioCfg =
+      data.config?.precio_kg_actual || data.precio_kg_actual || data.precio_kg || null;
+
+    return {
+      ok: true,
+      isFullState: true,
+      fullState: {
+        estufas: estufasList,
+        jornadas: jornadasList,
+        adelantos: adelantosList,
+        cargas: cargasList,
+        precioKgNuevo: precioCfg ? Number(precioCfg) : null,
+      },
+      preview: {
+        isFullState: true,
+        estufasCount: estufasList.length,
+        jornadasCount: jornadasList.length,
+        adelantosCount: adelantosList.length,
+        cargasCount: cargasList.length,
+        precioKgNuevo: precioCfg ? Number(precioCfg) : null,
+        estufas: [],
+        jornada: null,
+        adelantos: [],
+      },
+    };
+  }
+
+  // Modo 2: Actualización diaria incremental
   const rawEstufas = Array.isArray(data.estufas)
     ? data.estufas
     : Array.isArray(data.items)
@@ -178,7 +218,7 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
   if (estufasDraft.length === 0 && adelantosDraft.length === 0 && !precioKgNuevo) {
     return {
       ok: false,
-      error: 'No se encontraron estufas, adelantos ni precio para actualizar en el JSON.',
+      error: 'No se encontraron estufas, jornadas, adelantos ni precio para actualizar en el JSON.',
     };
   }
 
@@ -223,11 +263,13 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
 
   return {
     ok: true,
+    isFullState: false,
     jornada,
     estufasDraft,
     adelantosDraft,
     precioKgNuevo,
     preview: {
+      isFullState: false,
       estufas: estufasPreview,
       jornada,
       adelantos: adelantosDraft,

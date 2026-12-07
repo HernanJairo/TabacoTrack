@@ -108,12 +108,29 @@ export function buildFullRepoJson({ estufas, jornadas, adelantos, cargas = [], p
 }
 
 export async function applyQuickUpdate({
+  isFullState = false,
+  fullState = null,
   jornada,
   estufasDraft,
   adelantosDraft = [],
   precioKgNuevo,
   currentEstufas,
 }) {
+  if (isFullState && fullState) {
+    writeLocal(LOCAL_KEYS.estufas, fullState.estufas || []);
+    writeLocal(LOCAL_KEYS.jornadas, fullState.jornadas || []);
+    writeLocal(LOCAL_KEYS.adelantos, fullState.adelantos || []);
+    writeLocal(LOCAL_KEYS.cargas, fullState.cargas || []);
+    if (fullState.precioKgNuevo && Number(fullState.precioKgNuevo) > 0) {
+      const prevSettings = readLocal(LOCAL_KEYS.settings, {});
+      writeLocal(LOCAL_KEYS.settings, {
+        ...prevSettings,
+        precio_kg_actual: Number(fullState.precioKgNuevo),
+      });
+    }
+    return;
+  }
+
   const now = new Date().toISOString();
   const updatedEstufasMap = new Map(currentEstufas.map((e) => [e.id, { ...e }]));
   const jornadaItems = [];

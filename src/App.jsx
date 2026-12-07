@@ -85,8 +85,17 @@ export default function App() {
     }
   };
 
-  const handleApplyUpdate = async ({ jornada, estufasDraft, adelantosDraft, precioKgNuevo }) => {
+  const handleApplyUpdate = async ({
+    isFullState,
+    fullState,
+    jornada,
+    estufasDraft,
+    adelantosDraft,
+    precioKgNuevo,
+  }) => {
     await applyQuickUpdate({
+      isFullState,
+      fullState,
       jornada,
       estufasDraft,
       adelantosDraft,

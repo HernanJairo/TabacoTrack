@@ -1,10 +1,268 @@
 {
-  "version": "2026-12-07T03:42:47.000Z",
+  "version": "2026-12-07T03:55:09.000Z",
   "config": {
     "precio_kg_actual": 250
   },
-  "estufas": [],
-  "jornadas": [],
+  "estufas": [
+    {
+      "id": "estufa-17",
+      "nro_orden": "1",
+      "estufa_nro": "17",
+      "corte": "Bajera",
+      "fecha_carga": "2026-11-03",
+      "fecha_entrega": "2026-11-23",
+      "total_cajas_boleta": 23,
+      "total_kg_boleta": 857,
+      "promedio_kg_caja": 37.26,
+      "cajas_acumuladas": 23,
+      "updatedAt": "2026-12-07T03:55:09.000Z"
+    },
+    {
+      "id": "estufa-18",
+      "nro_orden": "2",
+      "estufa_nro": "18",
+      "corte": "Bajera",
+      "fecha_carga": "2026-11-03",
+      "fecha_entrega": "2026-11-19",
+      "total_cajas_boleta": 23,
+      "total_kg_boleta": 860,
+      "promedio_kg_caja": 37.39,
+      "cajas_acumuladas": 23,
+      "updatedAt": "2026-12-07T03:55:09.000Z"
+    },
+    {
+      "id": "estufa-8",
+      "nro_orden": "3",
+      "estufa_nro": "8",
+      "corte": "Bajera",
+      "fecha_carga": "2026-11-05",
+      "fecha_entrega": "2026-11-13",
+      "total_cajas_boleta": 28,
+      "total_kg_boleta": 1084,
+      "promedio_kg_caja": 38.71,
+      "cajas_acumuladas": 28,
+      "updatedAt": "2026-12-07T03:55:09.000Z"
+    },
+    {
+      "id": "estufa-2",
+      "nro_orden": "3",
+      "estufa_nro": "2",
+      "corte": "Bajera",
+      "fecha_carga": "2026-11-13",
+      "fecha_entrega": "2026-11-24",
+      "total_cajas_boleta": 19,
+      "total_kg_boleta": 701,
+      "promedio_kg_caja": 36.89,
+      "cajas_acumuladas": 19,
+      "updatedAt": "2026-12-07T03:55:09.000Z"
+    },
+    {
+      "id": "estufa-9",
+      "nro_orden": "4",
+      "estufa_nro": "9",
+      "corte": "Bajera",
+      "fecha_carga": "2026-11-06",
+      "fecha_entrega": "2026-11-24",
+      "total_cajas_boleta": 30,
+      "total_kg_boleta": 1174,
+      "promedio_kg_caja": 39.13,
+      "cajas_acumuladas": 30,
+      "updatedAt": "2026-12-07T03:55:09.000Z"
+    },
+    {
+      "id": "estufa-4",
+      "nro_orden": "13",
+      "estufa_nro": "4",
+      "corte": "Bajera",
+      "fecha_carga": "2026-11-19",
+      "fecha_entrega": "2026-12-02",
+      "total_cajas_boleta": 21,
+      "total_kg_boleta": 683,
+      "promedio_kg_caja": 32.52,
+      "cajas_acumuladas": 21,
+      "updatedAt": "2026-12-07T03:55:09.000Z"
+    }
+  ],
+  "jornadas": [
+    {
+      "id": "jornada-2026-12-05",
+      "fecha": "2026-12-05",
+      "etiqueta_dia": "Sábado",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo",
+      "gasto_viaje": 1400,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-9",
+          "estufa_nro": "9",
+          "nro_orden": "4",
+          "corte": "Bajera",
+          "cajas_hechas": 22,
+          "total_cajas_boleta": 30,
+          "promedio_kg_caja": 39.13,
+          "kilos_equipo_item": 860.86,
+          "cajas_acumuladas_post": 30
+        },
+        {
+          "estufa_id": "estufa-4",
+          "estufa_nro": "4",
+          "nro_orden": "13",
+          "corte": "Bajera",
+          "cajas_hechas": 21,
+          "total_cajas_boleta": 21,
+          "promedio_kg_caja": 32.52,
+          "kilos_equipo_item": 683,
+          "cajas_acumuladas_post": 21
+        }
+      ],
+      "total_cajas_dia": 43,
+      "kilos_equipo_dia": 1543.9,
+      "mis_kilos_dia": 192.99,
+      "ganancia_bruta_dia": 48248,
+      "notas": "Estufa 9 completada (22/30) + Estufa 4 completada (21/21)",
+      "createdAt": "2026-12-05T18:00:00.000Z"
+    },
+    {
+      "id": "jornada-2026-12-04",
+      "fecha": "2026-12-04",
+      "etiqueta_dia": "Viernes",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo",
+      "gasto_viaje": 1400,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-17",
+          "estufa_nro": "17",
+          "nro_orden": "1",
+          "corte": "Bajera",
+          "cajas_hechas": 23,
+          "total_cajas_boleta": 23,
+          "promedio_kg_caja": 37.26,
+          "kilos_equipo_item": 857,
+          "cajas_acumuladas_post": 23
+        },
+        {
+          "estufa_id": "estufa-9",
+          "estufa_nro": "9",
+          "nro_orden": "4",
+          "corte": "Bajera",
+          "cajas_hechas": 8,
+          "total_cajas_boleta": 30,
+          "promedio_kg_caja": 39.13,
+          "kilos_equipo_item": 313.04,
+          "cajas_acumuladas_post": 8
+        },
+        {
+          "estufa_id": "estufa-18",
+          "estufa_nro": "18",
+          "nro_orden": "2",
+          "corte": "Bajera",
+          "cajas_hechas": 1,
+          "total_cajas_boleta": 23,
+          "promedio_kg_caja": 37.39,
+          "kilos_equipo_item": 37.39,
+          "cajas_acumuladas_post": 23
+        },
+        {
+          "estufa_id": "estufa-2",
+          "estufa_nro": "2",
+          "nro_orden": "3",
+          "corte": "Bajera",
+          "cajas_hechas": 4,
+          "total_cajas_boleta": 19,
+          "promedio_kg_caja": 36.89,
+          "kilos_equipo_item": 147.56,
+          "cajas_acumuladas_post": 19
+        }
+      ],
+      "total_cajas_dia": 36,
+      "kilos_equipo_dia": 1355.1,
+      "mis_kilos_dia": 169.39,
+      "ganancia_bruta_dia": 42348,
+      "notas": "Estufa 17 (23/23) + Estufa 9 (8/30) + cierre Estufa 18 (1) y Estufa 2 (4)",
+      "createdAt": "2026-12-04T18:00:00.000Z"
+    },
+    {
+      "id": "jornada-2026-12-03",
+      "fecha": "2026-12-03",
+      "etiqueta_dia": "Jueves",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo",
+      "gasto_viaje": 1400,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-8",
+          "estufa_nro": "8",
+          "nro_orden": "3",
+          "corte": "Bajera",
+          "cajas_hechas": 22,
+          "total_cajas_boleta": 28,
+          "promedio_kg_caja": 38.71,
+          "kilos_equipo_item": 851.62,
+          "cajas_acumuladas_post": 28
+        },
+        {
+          "estufa_id": "estufa-2",
+          "estufa_nro": "2",
+          "nro_orden": "3",
+          "corte": "Bajera",
+          "cajas_hechas": 15,
+          "total_cajas_boleta": 19,
+          "promedio_kg_caja": 36.89,
+          "kilos_equipo_item": 553.35,
+          "cajas_acumuladas_post": 15
+        }
+      ],
+      "total_cajas_dia": 37,
+      "kilos_equipo_dia": 1405.1,
+      "mis_kilos_dia": 175.64,
+      "ganancia_bruta_dia": 43910,
+      "notas": "Estufa 8 completada (22/28) + Estufa 2 (15/19)",
+      "createdAt": "2026-12-03T18:00:00.000Z"
+    },
+    {
+      "id": "jornada-2026-12-02",
+      "fecha": "2026-12-02",
+      "etiqueta_dia": "Miércoles",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo",
+      "gasto_viaje": 1400,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-18",
+          "estufa_nro": "18",
+          "nro_orden": "2",
+          "corte": "Bajera",
+          "cajas_hechas": 22,
+          "total_cajas_boleta": 23,
+          "promedio_kg_caja": 37.39,
+          "kilos_equipo_item": 822.58,
+          "cajas_acumuladas_post": 22
+        },
+        {
+          "estufa_id": "estufa-8",
+          "estufa_nro": "8",
+          "nro_orden": "3",
+          "corte": "Bajera",
+          "cajas_hechas": 6,
+          "total_cajas_boleta": 28,
+          "promedio_kg_caja": 38.71,
+          "kilos_equipo_item": 232.26,
+          "cajas_acumuladas_post": 6
+        }
+      ],
+      "total_cajas_dia": 28,
+      "kilos_equipo_dia": 1054.9,
+      "mis_kilos_dia": 131.86,
+      "ganancia_bruta_dia": 32965,
+      "notas": "Estufa 18 (22/23) + Estufa 8 inicio (6/28)",
+      "createdAt": "2026-12-02T18:00:00.000Z"
+    }
+  ],
   "adelantos": [],
   "cargas": []
 }

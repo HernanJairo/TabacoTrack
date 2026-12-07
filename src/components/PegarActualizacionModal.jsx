@@ -36,6 +36,8 @@ export default function PegarActualizacionModal({
     setSaveError('');
     try {
       await onApplyUpdate({
+        isFullState: parsed.isFullState,
+        fullState: parsed.fullState,
         jornada: parsed.jornada,
         estufasDraft: parsed.estufasDraft,
         adelantosDraft: parsed.adelantosDraft,
@@ -130,7 +132,36 @@ export default function PegarActualizacionModal({
               </div>
 
               <ul className="space-y-1.5 text-xs text-zinc-100">
-                {parsed.preview.estufas.map((st, idx) => (
+                {parsed.preview.isFullState ? (
+                  <>
+                    <li>
+                      📦 <strong>Carga de estado completo</strong>:
+                    </li>
+                    <li>
+                      • <strong>{parsed.preview.estufasCount}</strong> estufas
+                    </li>
+                    <li>
+                      • <strong>{parsed.preview.jornadasCount}</strong> jornadas
+                    </li>
+                    {parsed.preview.adelantosCount > 0 && (
+                      <li>
+                        • <strong>{parsed.preview.adelantosCount}</strong> adelantos
+                      </li>
+                    )}
+                    {parsed.preview.cargasCount > 0 && (
+                      <li>
+                        • <strong>{parsed.preview.cargasCount}</strong> cargas
+                      </li>
+                    )}
+                    {parsed.preview.precioKgNuevo && (
+                      <li className="text-amber-300">
+                        💲 Precio por kg: {formatCurrency(parsed.preview.precioKgNuevo)}/kg
+                      </li>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {parsed.preview.estufas.map((st, idx) => (
                   <li key={idx} className="flex flex-wrap items-center justify-between gap-1">
                     <span>
                       <strong>+{st.cajasHechas} cajas</strong> en Estufa {st.estufa_nro}
@@ -165,6 +196,8 @@ export default function PegarActualizacionModal({
                   <li className="text-amber-300">
                     💲 Nuevo precio por kg: {formatCurrency(parsed.preview.precioKgNuevo)}/kg
                   </li>
+                )}
+                  </>
                 )}
               </ul>
             </div>
