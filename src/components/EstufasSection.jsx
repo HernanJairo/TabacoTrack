@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Flame, Plus, Trash2, X, Pencil, Check } from 'lucide-react';
-import { formatKg, getEstufaStatus } from '../utils/calculations';
+import { Flame, Plus, Trash2, X, Pencil, Check, Calendar } from 'lucide-react';
+import { CORTE_OPTIONS, formatKg, getEstufaStatus } from '../utils/calculations';
 
 export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, onDeleteEstufa }) {
   const [showForm, setShowForm] = useState(false);
@@ -9,6 +9,9 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
   const [form, setForm] = useState({
     estufa_nro: '',
     nro_orden: '',
+    corte: 'Bajera',
+    fecha_carga: new Date().toISOString().slice(0, 10),
+    fecha_entrega: '',
     total_cajas_boleta: '',
     total_kg_boleta: '',
     cajas_acumuladas: '0',
@@ -31,6 +34,9 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
       setForm({
         estufa_nro: '',
         nro_orden: '',
+        corte: 'Bajera',
+        fecha_carga: new Date().toISOString().slice(0, 10),
+        fecha_entrega: '',
         total_cajas_boleta: '',
         total_kg_boleta: '',
         cajas_acumuladas: '0',
@@ -45,6 +51,9 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
     setEditingId(estufa.id);
     setEditDraft({
       nro_orden: estufa.nro_orden || '',
+      corte: estufa.corte || 'Bajera',
+      fecha_carga: estufa.fecha_carga || '',
+      fecha_entrega: estufa.fecha_entrega || '',
       cajas_acumuladas: estufa.cajas_acumuladas,
       total_cajas_boleta: estufa.total_cajas_boleta,
       total_kg_boleta: estufa.total_kg_boleta,
@@ -78,11 +87,11 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-2 gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3 sm:grid-cols-6"
+          className="grid grid-cols-2 gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3 sm:grid-cols-4"
         >
           <input
             type="text"
-            placeholder="Estufa N°"
+            placeholder="Estufa N° (ej: 8)"
             value={form.estufa_nro}
             onChange={(e) => setForm({ ...form, estufa_nro: e.target.value })}
             required
@@ -90,15 +99,26 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
           />
           <input
             type="text"
-            placeholder="N° Orden"
+            placeholder="N° Orden (ej: 00000134)"
             value={form.nro_orden}
             onChange={(e) => setForm({ ...form, nro_orden: e.target.value })}
             className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
           />
+          <select
+            value={form.corte}
+            onChange={(e) => setForm({ ...form, corte: e.target.value })}
+            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
+          >
+            {CORTE_OPTIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
           <input
             type="number"
             min="0"
-            placeholder="Hechas"
+            placeholder="Hechas hoy (ej: 0)"
             value={form.cajas_acumuladas}
             onChange={(e) => setForm({ ...form, cajas_acumuladas: e.target.value })}
             className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
@@ -106,7 +126,7 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
           <input
             type="number"
             min="1"
-            placeholder="Total cajas"
+            placeholder="Total cajas boleta"
             value={form.total_cajas_boleta}
             onChange={(e) => setForm({ ...form, total_cajas_boleta: e.target.value })}
             required
@@ -116,18 +136,36 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
             type="number"
             step="0.1"
             min="1"
-            placeholder="Kg boleta"
+            placeholder="Total kg boleta"
             value={form.total_kg_boleta}
             onChange={(e) => setForm({ ...form, total_kg_boleta: e.target.value })}
             required
             className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
           />
+          <div>
+            <label className="mb-0.5 block text-[10px] text-zinc-400">Fecha carga</label>
+            <input
+              type="date"
+              value={form.fecha_carga}
+              onChange={(e) => setForm({ ...form, fecha_carga: e.target.value })}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-0.5 block text-[10px] text-zinc-400">Fecha entrega</label>
+            <input
+              type="date"
+              value={form.fecha_entrega}
+              onChange={(e) => setForm({ ...form, fecha_entrega: e.target.value })}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+            className="col-span-2 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 sm:col-span-4"
           >
-            {saving ? 'Guardando...' : 'Agregar'}
+            {saving ? 'Guardando...' : 'Agregar boleta'}
           </button>
         </form>
       )}
@@ -135,7 +173,7 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
       {sortedEstufas.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-6 text-center text-sm text-zinc-400">
           Todavía no hay estufas cargadas. Tocá <strong>⚡ Pegar Actualización Rápida</strong> o{' '}
-          <strong>Cargar inicial</strong>.
+          <strong>Nueva boleta</strong> para empezar desde cero.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -151,12 +189,17 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-base font-bold text-zinc-100">
                           Estufa N° {estufa.estufa_nro}
                         </span>
+                        {estufa.corte && (
+                          <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                            {estufa.corte}
+                          </span>
+                        )}
                         {estufa.nro_orden && (
-                          <span className="rounded-md bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-400">
+                          <span className="rounded-md bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
                             #{estufa.nro_orden}
                           </span>
                         )}
@@ -164,6 +207,16 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
                       <p className="mt-0.5 text-xs text-zinc-400">
                         {estufa.total_kg_boleta} kg · {formatKg(estufa.promedio_kg_caja)} kg/caja
                       </p>
+                      {(estufa.fecha_carga || estufa.fecha_entrega) && !isEditing && (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
+                          <Calendar className="h-3 w-3" />
+                          <span>
+                            {estufa.fecha_carga ? `Carga: ${estufa.fecha_carga}` : ''}
+                            {estufa.fecha_carga && estufa.fecha_entrega ? ' · ' : ''}
+                            {estufa.fecha_entrega ? `Entrega: ${estufa.fecha_entrega}` : ''}
+                          </span>
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -210,7 +263,21 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
                   </div>
 
                   {isEditing ? (
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10px] text-zinc-400">Corte</label>
+                        <select
+                          value={editDraft.corte}
+                          onChange={(e) => setEditDraft({ ...editDraft, corte: e.target.value })}
+                          className="mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
+                        >
+                          {CORTE_OPTIONS.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                       <div>
                         <label className="block text-[10px] text-zinc-400">Hechas</label>
                         <input
@@ -224,7 +291,7 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-zinc-400">Total</label>
+                        <label className="block text-[10px] text-zinc-400">Total cajas</label>
                         <input
                           type="number"
                           min="1"
@@ -243,6 +310,28 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
                           value={editDraft.total_kg_boleta}
                           onChange={(e) =>
                             setEditDraft({ ...editDraft, total_kg_boleta: e.target.value })
+                          }
+                          className="mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-zinc-400">Fecha carga</label>
+                        <input
+                          type="date"
+                          value={editDraft.fecha_carga}
+                          onChange={(e) =>
+                            setEditDraft({ ...editDraft, fecha_carga: e.target.value })
+                          }
+                          className="mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-zinc-400">Fecha entrega</label>
+                        <input
+                          type="date"
+                          value={editDraft.fecha_entrega}
+                          onChange={(e) =>
+                            setEditDraft({ ...editDraft, fecha_entrega: e.target.value })
                           }
                           className="mt-0.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
                         />

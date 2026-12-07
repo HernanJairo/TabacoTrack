@@ -106,7 +106,7 @@ export default function PegarActualizacionModal({
             rows={7}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            placeholder='{&#10;  "fecha": "2026-12-07",&#10;  "etiqueta_dia": "Viernes",&#10;  "transporte": "Moto 110",&#10;  "estufas": [{ "estufa_nro": "2", "cajas_hechas": 4 }]&#10;}'
+            placeholder='{&#10;  "fecha": "2026-12-07",&#10;  "etiqueta_dia": "Lunes",&#10;  "transporte": "Colectivo",&#10;  "estufas": [{ "estufa_nro": "8", "corte": "Bajera", "cajas_hechas": 14 }]&#10;}'
             className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 p-3 font-mono text-xs text-zinc-100 placeholder-zinc-600 focus:border-emerald-500 focus:outline-none"
           />
 
@@ -133,7 +133,8 @@ export default function PegarActualizacionModal({
                 {parsed.preview.estufas.map((st, idx) => (
                   <li key={idx} className="flex flex-wrap items-center justify-between gap-1">
                     <span>
-                      <strong>+{st.cajasHechas} cajas</strong> en Estufa {st.estufa_nro}{' '}
+                      <strong>+{st.cajasHechas} cajas</strong> en Estufa {st.estufa_nro}
+                      {st.corte ? ` (${st.corte})` : ''}{' '}
                       {st.esNueva && <span className="text-amber-300">(Nueva)</span>}
                     </span>
                     <span className="font-medium">

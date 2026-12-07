@@ -105,6 +105,7 @@ export default function App() {
         )}
 
         <DashboardCards
+          estufas={estufas}
           jornadas={jornadas}
           adelantos={adelantos}
           precioKgActual={precioKgActual}
@@ -122,6 +123,7 @@ export default function App() {
           <div className="lg:col-span-7">
             <JornadasHistory
               jornadas={jornadas}
+              estufas={estufas}
               precioKgActual={precioKgActual}
               onUpdateJornada={updateJornada}
               onDeleteJornada={deleteJornada}

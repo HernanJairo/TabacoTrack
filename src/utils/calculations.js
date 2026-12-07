@@ -1,9 +1,18 @@
 export const DEFAULT_PRECIO_KG = 250;
 export const DEFAULT_INTEGRANTES = 8;
+export const DEFAULT_TRANSPORTE = 'Colectivo';
+export const DEFAULT_TRANSPORTE_COSTO = 1400;
+
+export const CORTE_OPTIONS = [
+  'Bajera',
+  'Segundo corte',
+  'Tercer corte',
+  'Corona',
+];
 
 export const TRANSPORTE_OPTIONS = [
+  { id: 'Colectivo', label: 'Colectivo', costo: 1400 },
   { id: 'Moto 110', label: 'Moto 110', costo: 500 },
-  { id: 'Colectivo', label: 'Colectivo', costo: 1500 },
   { id: 'Sin gasto', label: 'Sin gasto', costo: 0 },
 ];
 
@@ -11,7 +20,7 @@ export function getTransporteCosto(transporte) {
   const found = TRANSPORTE_OPTIONS.find(
     (opt) => opt.id.toLowerCase() === String(transporte || '').toLowerCase()
   );
-  return found ? found.costo : 500;
+  return found ? found.costo : DEFAULT_TRANSPORTE_COSTO;
 }
 
 /**
@@ -88,7 +97,7 @@ export function formatKg(value) {
 export function calculateJornadaTotals({
   items = [],
   integrantes_dia = DEFAULT_INTEGRANTES,
-  transporte = 'Moto 110',
+  transporte = DEFAULT_TRANSPORTE,
   gasto_viaje_override = null,
   precio_kg = DEFAULT_PRECIO_KG,
 }) {

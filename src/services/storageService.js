@@ -134,8 +134,9 @@ export async function applyQuickUpdate({
       );
       target.cajas_acumuladas = nuevaAcumulada;
       if (draft.nro_orden) target.nro_orden = draft.nro_orden;
+      if (draft.corte) target.corte = draft.corte;
       if (draft.fecha_carga) target.fecha_carga = draft.fecha_carga;
-      if (draft.fecha_descarga) target.fecha_descarga = draft.fecha_descarga;
+      if (draft.fecha_entrega) target.fecha_entrega = draft.fecha_entrega;
       target.updatedAt = now;
       updatedEstufasMap.set(target.id, target);
     } else {
@@ -144,8 +145,9 @@ export async function applyQuickUpdate({
         id: newId,
         nro_orden: draft.nro_orden || '',
         estufa_nro: String(draft.estufa_nro).trim(),
+        corte: draft.corte || 'Bajera',
         fecha_carga: draft.fecha_carga || jornada?.fecha || now.slice(0, 10),
-        fecha_descarga: draft.fecha_descarga || '',
+        fecha_entrega: draft.fecha_entrega || '',
         total_cajas_boleta: totalCajas,
         total_kg_boleta: totalKg,
         promedio_kg_caja: promedioKgCaja,
@@ -160,6 +162,7 @@ export async function applyQuickUpdate({
         estufa_id: target.id,
         estufa_nro: target.estufa_nro,
         nro_orden: target.nro_orden,
+        corte: target.corte || draft.corte || 'Sin especificar',
         cajas_hechas: cajasHechas,
         total_cajas_boleta: target.total_cajas_boleta,
         promedio_kg_caja: target.promedio_kg_caja,
@@ -217,8 +220,9 @@ export async function addEstufaManual(estufa) {
     id,
     nro_orden: estufa.nro_orden || '',
     estufa_nro: String(estufa.estufa_nro || '').trim(),
+    corte: estufa.corte || 'Bajera',
     fecha_carga: estufa.fecha_carga || now.slice(0, 10),
-    fecha_descarga: estufa.fecha_descarga || '',
+    fecha_entrega: estufa.fecha_entrega || '',
     total_cajas_boleta: totalCajas,
     total_kg_boleta: totalKg,
     promedio_kg_caja: totalCajas > 0 ? round2(totalKg / totalCajas) : 0,

@@ -1,15 +1,20 @@
 import { useState } from 'react';
-import { CalendarDays, Users, Bike, Trash2, Pencil, Check, X } from 'lucide-react';
-import { formatCurrency, formatKg } from '../utils/calculations';
+import { CalendarDays, Users, Bus, Trash2, Pencil, Check, X } from 'lucide-react';
+import { DEFAULT_PRECIO_KG, formatCurrency, formatKg } from '../utils/calculations';
 
 export default function JornadasHistory({
   jornadas,
+  estufas = [],
   precioKgActual,
   onUpdateJornada,
   onDeleteJornada,
 }) {
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState({});
+
+  const estufaCorteMap = new Map(
+    estufas.map((e) => [String(e.estufa_nro).trim(), e.corte || ''])
+  );
 
   const startEdit = (j) => {
     setEditingId(j.id);
@@ -18,7 +23,8 @@ export default function JornadasHistory({
       fecha: j.fecha || '',
       total_cajas_dia: j.total_cajas_dia || 0,
       mis_kilos_dia: j.mis_kilos_dia || 0,
-      gasto_viaje: j.gasto_viaje || 0,
+      transporte: j.transporte || 'Colectivo',
+      gasto_viaje: j.gasto_viaje ?? 1400,
       notas: j.notas || '',
     });
   };
@@ -45,15 +51,17 @@ export default function JornadasHistory({
       {jornadas.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-6 text-center text-sm text-zinc-400">
           Aún no hay jornadas registradas. Tocá <strong>⚡ Pegar Actualización Rápida</strong> para
-          empezar.
+          registrar tu primer día.
         </div>
       ) : (
         <div className="space-y-2.5">
           {jornadas.map((j) => {
             const isEditing = editingId === j.id;
-            const gananciaConPrecioActual = Math.round(
-              (Number(j.mis_kilos_dia) || 0) * (Number(precioKgActual) || 250)
+            const gananciaDia = Math.round(
+              (Number(j.mis_kilos_dia) || 0) * (Number(precioKgActual) || DEFAULT_PRECIO_KG)
             );
+            const gastoViaje = Number(j.gasto_viaje) || 0;
+            const netoDia = gananciaDia - gastoViaje;
 
             return (
               <article
@@ -74,8 +82,15 @@ export default function JornadasHistory({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded-lg bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-300">
-                      {formatCurrency(gananciaConPrecioActual)}
+                    <span
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                        netoDia >= 0
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : 'bg-rose-500/15 text-rose-300'
+                      }`}
+                      title="Neto ganado ese día (ganancia - viaje)"
+                    >
+                      Neto: {formatCurrency(netoDia)}
                     </span>
 
                     {isEditing ? (
@@ -145,7 +160,7 @@ export default function JornadasHistory({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-400">Mis kg</label>
+                      <label className="block text-[10px] text-zinc-400">Tus kg</label>
                       <input
                         type="number"
                         step="0.1"
@@ -157,7 +172,7 @@ export default function JornadasHistory({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-zinc-400">Viaje ($)</label>
+                      <label className="block text-[10px] text-zinc-400">Pasaje / Viaje ($)</label>
                       <input
                         type="number"
                         value={editDraft.gasto_viaje}
@@ -179,13 +194,15 @@ export default function JornadasHistory({
                   </div>
                 ) : (
                   <>
-                    {/* Fracciones por estufa */}
+                    {/* Fracciones por estufa con su corte */}
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {(j.items || []).map((item, idx) => {
                         const total = Number(item.total_cajas_boleta) || 0;
                         const acum = Number(item.cajas_acumuladas_post ?? item.cajas_hechas) || 0;
                         const faltan = Math.max(0, total - acum);
                         const isComplete = total > 0 && acum >= total;
+                        const corte =
+                          item.corte || estufaCorteMap.get(String(item.estufa_nro).trim()) || '';
 
                         return (
                           <div
@@ -197,7 +214,8 @@ export default function JornadasHistory({
                             }`}
                           >
                             <span>
-                              Estufa {item.estufa_nro}: {item.cajas_hechas}/{total}
+                              Estufa {item.estufa_nro}
+                              {corte ? ` (${corte})` : ''}: {item.cajas_hechas}/{total}
                             </span>
                             <span>{isComplete ? '🟢' : `🟡 - Faltan ${faltan}`}</span>
                           </div>
@@ -205,27 +223,36 @@ export default function JornadasHistory({
                       })}
                     </div>
 
-                    {/* Métricas de la jornada */}
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-zinc-800/80 pt-2 text-xs text-zinc-400">
-                      <span>
-                        <strong className="text-zinc-200">{j.total_cajas_dia}</strong> cajas
-                      </span>
-                      <span>
-                        Equipo:{' '}
-                        <strong className="text-zinc-200">{formatKg(j.kilos_equipo_dia)} kg</strong>
-                      </span>
-                      <span>
-                        Mis kg:{' '}
-                        <strong className="text-emerald-300">{formatKg(j.mis_kilos_dia)} kg</strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5 text-zinc-500" />
-                        {j.integrantes_dia}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Bike className="h-3.5 w-3.5 text-zinc-500" />
-                        {j.transporte} ({formatCurrency(j.gasto_viaje)})
-                      </span>
+                    {/* Detalle completo del día */}
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-800/80 pt-2.5 text-xs sm:grid-cols-4">
+                      <div>
+                        <span className="text-[10px] text-zinc-500">Equipo</span>
+                        <div className="font-medium text-zinc-200">
+                          {formatKg(j.kilos_equipo_dia)} kg ({j.total_cajas_dia} cj)
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-500">Tus kilos</span>
+                        <div className="font-bold text-emerald-300">
+                          {formatKg(j.mis_kilos_dia)} kg{' '}
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-normal text-zinc-500">
+                            <Users className="h-3 w-3" />
+                            {j.integrantes_dia}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-500">Ganancia bruta</span>
+                        <div className="font-semibold text-zinc-100">
+                          {formatCurrency(gananciaDia)}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-500">Viaje / Colectivo</span>
+                        <div className="inline-flex items-center gap-1 font-medium text-rose-300">
+                          <Bus className="h-3 w-3" />-{formatCurrency(gastoViaje)}
+                        </div>
+                      </div>
                     </div>
                   </>
                 )}

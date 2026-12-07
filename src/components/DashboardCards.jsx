@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
-import { Scale, Wallet, TrendingUp, Check } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Scale, Wallet, TrendingUp, Check, Layers } from 'lucide-react';
 import {
+  DEFAULT_INTEGRANTES,
   DEFAULT_PRECIO_KG,
   formatCurrency,
   formatKg,
@@ -10,6 +11,7 @@ import {
 const PRESET_PRECIOS = [250, 300, 340, 360];
 
 export default function DashboardCards({
+  estufas = [],
   jornadas,
   adelantos,
   precioKgActual,
@@ -37,6 +39,33 @@ export default function DashboardCards({
 
   const gananciaSimulada = Math.round(misKilosAcumulados * simPrecio);
   const extraRetroactivo = gananciaSimulada - gananciaBrutaAcumulada;
+
+  // Desglose de kilos por tipo de corte (Bajera, Segundo corte, Tercer corte, etc.)
+  const kilosPorCorte = useMemo(() => {
+    const estufaCorteMap = new Map(
+      estufas.map((e) => [String(e.estufa_nro).trim(), e.corte || 'Sin corte'])
+    );
+    const acc = new Map();
+
+    for (const j of jornadas) {
+      const integrantes = Math.max(1, Number(j.integrantes_dia) || DEFAULT_INTEGRANTES);
+      for (const item of j.items || []) {
+        const corte =
+          item.corte ||
+          estufaCorteMap.get(String(item.estufa_nro).trim()) ||
+          'Sin corte';
+        const kgEquipo = Number(item.kilos_equipo_item) || 0;
+        const misKg = kgEquipo / integrantes;
+
+        const prev = acc.get(corte) || { corte, kilosEquipo: 0, misKilos: 0 };
+        prev.kilosEquipo = round2(prev.kilosEquipo + kgEquipo);
+        prev.misKilos = round2(prev.misKilos + misKg);
+        acc.set(corte, prev);
+      }
+    }
+
+    return Array.from(acc.values());
+  }, [jornadas, estufas]);
 
   const handleApplyPrecio = async () => {
     setSavingPrecio(true);
@@ -92,6 +121,38 @@ export default function DashboardCards({
             <span>Adelantos: -{formatCurrency(totalAdelantos)}</span>
           </div>
         </div>
+      </div>
+
+      {/* Desglose de Kilos por Tipo de Corte */}
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+        <div className="flex items-center gap-2">
+          <Layers className="h-4 w-4 text-sky-400" />
+          <span className="text-sm font-semibold text-zinc-100">Kilos por Tipo de Corte</span>
+        </div>
+
+        {kilosPorCorte.length === 0 ? (
+          <p className="mt-2 text-xs text-zinc-500">
+            Aún no hay kilos registrados por corte (Bajera, Segundo corte, Tercer corte, etc.).
+          </p>
+        ) : (
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {kilosPorCorte.map((c) => (
+              <div
+                key={c.corte}
+                className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2"
+              >
+                <div className="text-[11px] font-semibold text-sky-300">{c.corte}</div>
+                <div className="mt-0.5 text-sm font-bold text-zinc-100">
+                  {formatKg(c.misKilos)} kg{' '}
+                  <span className="text-[10px] font-normal text-zinc-400">tuyos</span>
+                </div>
+                <div className="text-[11px] text-zinc-500">
+                  Equipo: {formatKg(c.kilosEquipo)} kg
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Simulador rápido de precio para enero */}

@@ -2,23 +2,30 @@ import {
   calculateJornadaTotals,
   DEFAULT_INTEGRANTES,
   DEFAULT_PRECIO_KG,
+  DEFAULT_TRANSPORTE,
   getEstufaStatus,
   round2,
 } from './calculations';
 
 export const EXAMPLE_JSON = `{
   "fecha": "${new Date().toISOString().slice(0, 10)}",
-  "etiqueta_dia": "Viernes",
+  "etiqueta_dia": "Lunes",
   "integrantes_dia": 8,
-  "transporte": "Moto 110",
+  "transporte": "Colectivo",
+  "gasto_viaje": 1400,
   "estufas": [
-    { "estufa_nro": "2", "cajas_hechas": 4 },
-    { "estufa_nro": "5", "nro_orden": "00000136", "total_cajas": 24, "total_kg": 912, "cajas_hechas": 12 }
+    {
+      "estufa_nro": "8",
+      "nro_orden": "00000134",
+      "corte": "Bajera",
+      "fecha_carga": "2026-12-02",
+      "fecha_entrega": "2026-12-06",
+      "total_cajas": 28,
+      "total_kg": 1084,
+      "cajas_hechas": 14
+    }
   ],
-  "adelantos": [
-    { "descripcion": "Adelanto efectivo", "monto": 5000, "tipo": "adelanto" }
-  ],
-  "notas": "Terminamos Estufa 2 y arrancamos Estufa 5"
+  "notas": "Primer día real en Estufa 8 (Bajera)"
 }`;
 
 export function buildCurrentStateSnapshot({ estufas, jornadas, adelantos, precioKgActual }) {
@@ -43,6 +50,9 @@ export function buildCurrentStateSnapshot({ estufas, jornadas, adelantos, precio
       .map((e) => ({
         estufa_nro: e.estufa_nro,
         nro_orden: e.nro_orden || '',
+        corte: e.corte || '',
+        fecha_carga: e.fecha_carga || '',
+        fecha_entrega: e.fecha_entrega || '',
         cajas_acumuladas: e.cajas_acumuladas,
         total_cajas_boleta: e.total_cajas_boleta,
         cajas_restantes: Math.max(0, (e.total_cajas_boleta || 0) - (e.cajas_acumuladas || 0)),
@@ -61,7 +71,6 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
     return { ok: false, error: 'Pegá un bloque JSON para ver la vista previa.' };
   }
 
-  // Quitar fences ```json ... ``` si vienen pegados desde el chat del asistente
   const cleaned = trimmed
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
@@ -87,9 +96,7 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
       ? data.items
       : [];
 
-  const estufasMap = new Map(
-    currentEstufas.map((e) => [String(e.estufa_nro).trim(), e])
-  );
+  const estufasMap = new Map(currentEstufas.map((e) => [String(e.estufa_nro).trim(), e]));
 
   const estufasDraft = [];
   const estufasPreview = [];
@@ -110,8 +117,14 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
       existing?.promedio_kg_caja ||
       (totalCajas > 0 ? round2(totalKg / totalCajas) : 0);
 
+    const corte = String(rawItem.corte ?? existing?.corte ?? 'Bajera').trim();
+    const fechaCarga = rawItem.fecha_carga || existing?.fecha_carga || '';
+    const fechaEntrega =
+      rawItem.fecha_entrega || rawItem.fecha_descarga || existing?.fecha_entrega || '';
+
     const prevAcum = Number(existing?.cajas_acumuladas) || 0;
-    const nextAcum = totalCajas > 0 ? Math.min(totalCajas, prevAcum + cajasHechas) : prevAcum + cajasHechas;
+    const nextAcum =
+      totalCajas > 0 ? Math.min(totalCajas, prevAcum + cajasHechas) : prevAcum + cajasHechas;
 
     const nextStatus = getEstufaStatus({
       total_cajas_boleta: totalCajas,
@@ -122,8 +135,9 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
       estufa_id: existing?.id || '',
       estufa_nro: estufaNro,
       nro_orden: String(rawItem.nro_orden ?? existing?.nro_orden ?? ''),
-      fecha_carga: rawItem.fecha_carga || existing?.fecha_carga || '',
-      fecha_descarga: rawItem.fecha_descarga || existing?.fecha_descarga || '',
+      corte,
+      fecha_carga: fechaCarga,
+      fecha_entrega: fechaEntrega,
       total_cajas_boleta: totalCajas,
       total_kg_boleta: totalKg,
       promedio_kg_caja: promedio,
@@ -132,6 +146,7 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
 
     estufasPreview.push({
       estufa_nro: estufaNro,
+      corte,
       esNueva: !existing,
       cajasHechas,
       nextAcum,
@@ -172,7 +187,7 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
   const defaultDay = weekday.charAt(0).toUpperCase() + weekday.slice(1);
 
   const integrantes = Number(data.integrantes_dia ?? data.integrantes) || DEFAULT_INTEGRANTES;
-  const transporte = data.transporte || 'Moto 110';
+  const transporte = data.transporte || DEFAULT_TRANSPORTE;
   const precioAplicado = precioKgNuevo || precioKgActual || DEFAULT_PRECIO_KG;
 
   const totals = calculateJornadaTotals({
@@ -183,7 +198,6 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
     precio_kg: precioAplicado,
   });
 
-  // Permitir override explícito si viene en el JSON
   const kilosEquipo =
     data.kilos_equipo_dia !== undefined ? Number(data.kilos_equipo_dia) : totals.kilos_equipo_dia;
   const misKilos =
@@ -191,22 +205,21 @@ export function parseQuickUpdateJson(rawText, currentEstufas, precioKgActual) {
       ? Number(data.mis_kilos_dia)
       : round2(kilosEquipo / integrantes);
 
-  const jornada =
-    estufasDraft.some((e) => e.cajas_hechas > 0)
-      ? {
-          fecha: data.fecha || today,
-          etiqueta_dia: data.etiqueta_dia || data.dia || defaultDay,
-          integrantes_dia: integrantes,
-          transporte,
-          gasto_viaje: totals.gasto_viaje,
-          precio_kg_aplicado: precioAplicado,
-          total_cajas_dia: totals.total_cajas_dia,
-          kilos_equipo_dia: kilosEquipo,
-          mis_kilos_dia: misKilos,
-          ganancia_bruta_dia: Math.round(misKilos * precioAplicado),
-          notas: data.notas || '',
-        }
-      : null;
+  const jornada = estufasDraft.some((e) => e.cajas_hechas > 0)
+    ? {
+        fecha: data.fecha || today,
+        etiqueta_dia: data.etiqueta_dia || data.dia || defaultDay,
+        integrantes_dia: integrantes,
+        transporte,
+        gasto_viaje: totals.gasto_viaje,
+        precio_kg_aplicado: precioAplicado,
+        total_cajas_dia: totals.total_cajas_dia,
+        kilos_equipo_dia: kilosEquipo,
+        mis_kilos_dia: misKilos,
+        ganancia_bruta_dia: Math.round(misKilos * precioAplicado),
+        notas: data.notas || '',
+      }
+    : null;
 
   return {
     ok: true,
