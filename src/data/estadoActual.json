@@ -1,9 +1,10 @@
 {
-  "version": "2026-12-07T03:35:36.000Z",
+  "version": "2026-12-07T03:42:47.000Z",
   "config": {
     "precio_kg_actual": 250
   },
   "estufas": [],
   "jornadas": [],
-  "adelantos": []
+  "adelantos": [],
+  "cargas": []
 }

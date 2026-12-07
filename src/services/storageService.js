@@ -6,6 +6,7 @@ const LOCAL_KEYS = {
   estufas: 'tabacotrack_estufas',
   jornadas: 'tabacotrack_jornadas',
   adelantos: 'tabacotrack_adelantos',
+  cargas: 'tabacotrack_cargas',
   settings: 'tabacotrack_settings',
 };
 
@@ -41,6 +42,7 @@ export function ensureRepoVersionSync(force = false) {
     localStorage.setItem(LOCAL_KEYS.estufas, JSON.stringify(estadoActual.estufas || []));
     localStorage.setItem(LOCAL_KEYS.jornadas, JSON.stringify(estadoActual.jornadas || []));
     localStorage.setItem(LOCAL_KEYS.adelantos, JSON.stringify(estadoActual.adelantos || []));
+    localStorage.setItem(LOCAL_KEYS.cargas, JSON.stringify(estadoActual.cargas || []));
     localStorage.setItem(
       LOCAL_KEYS.settings,
       JSON.stringify(estadoActual.config || { precio_kg_actual: DEFAULT_PRECIO_KG })
@@ -52,7 +54,7 @@ export function ensureRepoVersionSync(force = false) {
 /**
  * Suscripción reactiva al estado local (sincronizado con estadoActual.json por versión).
  */
-export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSettings }) {
+export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onCargas, onSettings }) {
   ensureRepoVersionSync(false);
 
   const emitAll = () => {
@@ -63,6 +65,9 @@ export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSett
     const adelantos = readLocal(LOCAL_KEYS.adelantos, estadoActual.adelantos || []).sort((a, b) =>
       (b.fecha || '').localeCompare(a.fecha || '')
     );
+    const cargas = readLocal(LOCAL_KEYS.cargas, estadoActual.cargas || []).sort((a, b) =>
+      (b.fecha_carga || '').localeCompare(a.fecha_carga || '')
+    );
     const settings = readLocal(
       LOCAL_KEYS.settings,
       estadoActual.config || { precio_kg_actual: DEFAULT_PRECIO_KG }
@@ -71,6 +76,7 @@ export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSett
     onEstufas(estufas);
     onJornadas(jornadas);
     onAdelantos(adelantos);
+    onCargas?.(cargas);
     onSettings(settings);
   };
 
@@ -88,7 +94,7 @@ export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSett
 /**
  * Genera el JSON completo listo para pegar en src/data/estadoActual.json y hacer git push.
  */
-export function buildFullRepoJson({ estufas, jornadas, adelantos, precioKgActual }) {
+export function buildFullRepoJson({ estufas, jornadas, adelantos, cargas = [], precioKgActual }) {
   return {
     version: new Date().toISOString(),
     config: {
@@ -97,6 +103,7 @@ export function buildFullRepoJson({ estufas, jornadas, adelantos, precioKgActual
     estufas,
     jornadas,
     adelantos,
+    cargas,
   };
 }
 
@@ -300,6 +307,56 @@ export async function deleteAdelanto(id) {
   writeLocal(
     LOCAL_KEYS.adelantos,
     prev.filter((a) => a.id !== id)
+  );
+}
+
+export async function addCarga(carga) {
+  const id = generateId('carga');
+  const hasReales =
+    carga.kilos_reales_liquidacion !== null &&
+    carga.kilos_reales_liquidacion !== undefined &&
+    carga.kilos_reales_liquidacion !== '';
+  const reales = hasReales ? Number(carga.kilos_reales_liquidacion) : null;
+  const payload = {
+    id,
+    fecha_carga: carga.fecha_carga || new Date().toISOString().slice(0, 10),
+    fecha_liquidacion: carga.fecha_liquidacion || '',
+    corte: carga.corte || 'Bajera',
+    kilos_boleta_galpon: Number(carga.kilos_boleta_galpon) || 0,
+    kilos_reales_liquidacion: reales,
+    estado: reales !== null ? 'Liquidada' : 'En tránsito / Esperando boleta',
+  };
+
+  const prev = readLocal(LOCAL_KEYS.cargas, []);
+  writeLocal(LOCAL_KEYS.cargas, [payload, ...prev]);
+  return payload;
+}
+
+export async function updateCarga(id, patch) {
+  const hasReales =
+    patch.kilos_reales_liquidacion !== null &&
+    patch.kilos_reales_liquidacion !== undefined &&
+    patch.kilos_reales_liquidacion !== '';
+  const reales = hasReales ? Number(patch.kilos_reales_liquidacion) : null;
+  const cleanPatch = {
+    ...patch,
+    kilos_boleta_galpon: Number(patch.kilos_boleta_galpon) || 0,
+    kilos_reales_liquidacion: reales,
+    estado: reales !== null ? 'Liquidada' : 'En tránsito / Esperando boleta',
+  };
+
+  const prev = readLocal(LOCAL_KEYS.cargas, []);
+  writeLocal(
+    LOCAL_KEYS.cargas,
+    prev.map((c) => (c.id === id ? { ...c, ...cleanPatch } : c))
+  );
+}
+
+export async function deleteCarga(id) {
+  const prev = readLocal(LOCAL_KEYS.cargas, []);
+  writeLocal(
+    LOCAL_KEYS.cargas,
+    prev.filter((c) => c.id !== id)
   );
 }
 

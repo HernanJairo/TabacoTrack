@@ -4,17 +4,21 @@ import DashboardCards from './components/DashboardCards';
 import EstufasSection from './components/EstufasSection';
 import AdelantosSection from './components/AdelantosSection';
 import JornadasHistory from './components/JornadasHistory';
+import CargasMermaSection from './components/CargasMermaSection';
 import PegarActualizacionModal from './components/PegarActualizacionModal';
 import {
   addAdelanto,
+  addCarga,
   addEstufaManual,
   applyQuickUpdate,
   buildFullRepoJson,
   deleteAdelanto,
+  deleteCarga,
   deleteEstufa,
   deleteJornada,
   resetToRepoState,
   subscribeTabacoData,
+  updateCarga,
   updateEstufa,
   updateJornada,
   updatePrecioKg,
@@ -26,6 +30,7 @@ export default function App() {
   const [estufas, setEstufas] = useState([]);
   const [jornadas, setJornadas] = useState([]);
   const [adelantos, setAdelantos] = useState([]);
+  const [cargas, setCargas] = useState([]);
   const [precioKgActual, setPrecioKgActual] = useState(DEFAULT_PRECIO_KG);
   const [modalOpen, setModalOpen] = useState(false);
   const [copiedState, setCopiedState] = useState(false);
@@ -37,6 +42,7 @@ export default function App() {
       onEstufas: setEstufas,
       onJornadas: setJornadas,
       onAdelantos: setAdelantos,
+      onCargas: setCargas,
       onSettings: (settings) => {
         if (settings?.precio_kg_actual) {
           setPrecioKgActual(Number(settings.precio_kg_actual));
@@ -67,6 +73,7 @@ export default function App() {
       estufas,
       jornadas,
       adelantos,
+      cargas,
       precioKgActual,
     });
     try {
@@ -137,6 +144,14 @@ export default function App() {
             />
           </div>
         </div>
+
+        <CargasMermaSection
+          cargas={cargas}
+          precioKgActual={precioKgActual}
+          onAddCarga={addCarga}
+          onUpdateCarga={updateCarga}
+          onDeleteCarga={deleteCarga}
+        />
       </main>
 
       <PegarActualizacionModal
