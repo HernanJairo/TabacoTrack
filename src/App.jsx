@@ -9,10 +9,11 @@ import {
   addAdelanto,
   addEstufaManual,
   applyQuickUpdate,
+  buildFullRepoJson,
   deleteAdelanto,
   deleteEstufa,
   deleteJornada,
-  loadInitialSeed,
+  resetToRepoState,
   subscribeTabacoData,
   updateEstufa,
   updateJornada,
@@ -27,9 +28,9 @@ export default function App() {
   const [adelantos, setAdelantos] = useState([]);
   const [precioKgActual, setPrecioKgActual] = useState(DEFAULT_PRECIO_KG);
   const [modalOpen, setModalOpen] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [copiedState, setCopiedState] = useState(false);
-  const [syncError, setSyncError] = useState('');
+  const [copiedGithubJson, setCopiedGithubJson] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     const unsubscribe = subscribeTabacoData({
@@ -41,19 +42,9 @@ export default function App() {
           setPrecioKgActual(Number(settings.precio_kg_actual));
         }
       },
-      onError: (err) => setSyncError(err?.message || 'Error de sincronización'),
     });
     return () => unsubscribe();
   }, []);
-
-  const handleLoadSeed = async () => {
-    setSeeding(true);
-    try {
-      await loadInitialSeed();
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const handleCopyState = async () => {
     const snapshot = buildCurrentStateSnapshot({
@@ -67,7 +58,23 @@ export default function App() {
       setCopiedState(true);
       setTimeout(() => setCopiedState(false), 2000);
     } catch {
-      setSyncError('No se pudo copiar al portapapeles.');
+      setErrorMsg('No se pudo copiar al portapapeles.');
+    }
+  };
+
+  const handleCopyGithubJson = async () => {
+    const fullState = buildFullRepoJson({
+      estufas,
+      jornadas,
+      adelantos,
+      precioKgActual,
+    });
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(fullState, null, 2));
+      setCopiedGithubJson(true);
+      setTimeout(() => setCopiedGithubJson(false), 2500);
+    } catch {
+      setErrorMsg('No se pudo copiar el JSON al portapapeles.');
     }
   };
 
@@ -85,17 +92,15 @@ export default function App() {
     <div className="min-h-screen bg-zinc-950 pb-20 text-zinc-100">
       <Header
         onOpenQuickUpdate={() => setModalOpen(true)}
-        onCopyState={handleCopyState}
-        copiedState={copiedState}
-        onLoadSeed={handleLoadSeed}
-        seeding={seeding}
-        hasData={estufas.length > 0 || jornadas.length > 0}
+        onCopyGithubJson={handleCopyGithubJson}
+        copiedGithubJson={copiedGithubJson}
+        onResetRepo={resetToRepoState}
       />
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 pt-5">
-        {syncError && (
+        {errorMsg && (
           <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-            {syncError}
+            {errorMsg}
           </div>
         )}
 

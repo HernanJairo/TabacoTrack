@@ -1,14 +1,14 @@
-import { Zap, Leaf, Cloud, HardDrive, DatabaseZap, Copy, Check } from 'lucide-react';
-import { isFirebaseConfigured } from '../firebase/config';
+import { Zap, Leaf, GitBranch, RotateCcw, Copy, Check } from 'lucide-react';
+import estadoActual from '../data/estadoActual.json';
 
 export default function Header({
   onOpenQuickUpdate,
-  onCopyState,
-  copiedState,
-  onLoadSeed,
-  seeding,
-  hasData,
+  onCopyGithubJson,
+  copiedGithubJson,
+  onResetRepo,
 }) {
+  const shortVersion = String(estadoActual.version || '').slice(0, 10);
+
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
@@ -22,32 +22,15 @@ export default function Header({
                 TabacoTrack
               </h1>
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
-                  isFirebaseConfigured
-                    ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300'
-                    : 'border-amber-500/25 bg-amber-500/10 text-amber-300'
-                }`}
-                title={
-                  isFirebaseConfigured
-                    ? 'Sincronizado en tiempo real con Firebase Firestore'
-                    : 'Modo local (configurá .env para sincronizar entre celular y PC)'
-                }
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300"
+                title={`Sincronizado con src/data/estadoActual.json (${estadoActual.version})`}
               >
-                {isFirebaseConfigured ? (
-                  <>
-                    <Cloud className="h-3 w-3" />
-                    <span className="hidden sm:inline">En vivo</span>
-                  </>
-                ) : (
-                  <>
-                    <HardDrive className="h-3 w-3" />
-                    <span className="hidden sm:inline">Local</span>
-                  </>
-                )}
+                <GitBranch className="h-3 w-3" />
+                <span className="hidden sm:inline">{shortVersion || 'JSON'}</span>
               </span>
             </div>
             <p className="hidden text-xs text-zinc-400 sm:block">
-              Bloc de notas inteligente sincronizado
+              Bloc de notas sincronizado por GitHub
             </p>
           </div>
         </div>
@@ -55,34 +38,31 @@ export default function Header({
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={onCopyState}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800"
-            title="Copiar Estado Actual en JSON"
+            onClick={onCopyGithubJson}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-zinc-800"
+            title="Copiar todo el estado listo para pegar en src/data/estadoActual.json"
           >
-            {copiedState ? (
+            {copiedGithubJson ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-400" />
-                <span className="hidden sm:inline text-emerald-300">¡Copiado!</span>
+                <span className="text-emerald-300">¡JSON copiado!</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Copiar Estado Actual</span>
+                <Copy className="h-3.5 w-3.5 text-sky-400" />
+                <span className="hidden md:inline">📋 Copiar JSON para GitHub</span>
+                <span className="md:hidden">📋 GitHub</span>
               </>
             )}
           </button>
 
           <button
             type="button"
-            onClick={onLoadSeed}
-            disabled={seeding}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-2.5 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 disabled:opacity-50"
-            title="Cargar semana inicial (Miércoles y Jueves)"
+            onClick={onResetRepo}
+            className="inline-flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-200"
+            title="Recargar datos originales desde estadoActual.json"
           >
-            <DatabaseZap className="h-3.5 w-3.5 text-amber-400" />
-            <span className="hidden md:inline">
-              {seeding ? 'Cargando...' : hasData ? 'Semana inicial' : 'Cargar inicial'}
-            </span>
+            <RotateCcw className="h-3.5 w-3.5" />
           </button>
 
           <button
@@ -92,7 +72,7 @@ export default function Header({
           >
             <Zap className="h-4 w-4" />
             <span className="hidden sm:inline">⚡ Pegar Actualización Rápida</span>
-            <span className="sm:hidden">⚡ Pegar JSON</span>
+            <span className="sm:hidden">⚡ Pegar</span>
           </button>
         </div>
       </div>

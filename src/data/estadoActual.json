@@ -1,0 +1,121 @@
+{
+  "version": "2026-12-07T03:28:30.000Z",
+  "config": {
+    "precio_kg_actual": 250
+  },
+  "estufas": [
+    {
+      "id": "estufa-18",
+      "nro_orden": "00000133",
+      "estufa_nro": "18",
+      "fecha_carga": "2026-12-01",
+      "fecha_descarga": "2026-12-02",
+      "total_cajas_boleta": 28,
+      "total_kg_boleta": 1047,
+      "promedio_kg_caja": 37.39,
+      "cajas_acumuladas": 27,
+      "updatedAt": "2026-12-07T03:28:30.000Z"
+    },
+    {
+      "id": "estufa-8",
+      "nro_orden": "00000134",
+      "estufa_nro": "8",
+      "fecha_carga": "2026-12-02",
+      "fecha_descarga": "2026-12-03",
+      "total_cajas_boleta": 28,
+      "total_kg_boleta": 1084,
+      "promedio_kg_caja": 38.71,
+      "cajas_acumuladas": 28,
+      "updatedAt": "2026-12-07T03:28:30.000Z"
+    },
+    {
+      "id": "estufa-2",
+      "nro_orden": "00000135",
+      "estufa_nro": "2",
+      "fecha_carga": "2026-12-03",
+      "fecha_descarga": "2026-12-04",
+      "total_cajas_boleta": 19,
+      "total_kg_boleta": 701,
+      "promedio_kg_caja": 36.89,
+      "cajas_acumuladas": 15,
+      "updatedAt": "2026-12-07T03:28:30.000Z"
+    }
+  ],
+  "jornadas": [
+    {
+      "id": "jornada-jueves",
+      "fecha": "2026-12-03",
+      "etiqueta_dia": "Jueves",
+      "integrantes_dia": 8,
+      "transporte": "Moto 110",
+      "gasto_viaje": 500,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-8",
+          "estufa_nro": "8",
+          "nro_orden": "00000134",
+          "cajas_hechas": 22,
+          "total_cajas_boleta": 28,
+          "promedio_kg_caja": 38.71,
+          "kilos_equipo_item": 851.62,
+          "cajas_acumuladas_post": 28
+        },
+        {
+          "estufa_id": "estufa-2",
+          "estufa_nro": "2",
+          "nro_orden": "00000135",
+          "cajas_hechas": 15,
+          "total_cajas_boleta": 19,
+          "promedio_kg_caja": 36.89,
+          "kilos_equipo_item": 553.35,
+          "cajas_acumuladas_post": 15
+        }
+      ],
+      "total_cajas_dia": 37,
+      "kilos_equipo_dia": 1405.1,
+      "mis_kilos_dia": 175.64,
+      "ganancia_bruta_dia": 43910,
+      "notas": "Semana inicial — Estufa 8 completada (22 restantes) + Estufa 2 (15/19, faltan 4)",
+      "createdAt": "2026-12-03T18:00:00.000Z"
+    },
+    {
+      "id": "jornada-miercoles",
+      "fecha": "2026-12-02",
+      "etiqueta_dia": "Miércoles",
+      "integrantes_dia": 8,
+      "transporte": "Moto 110",
+      "gasto_viaje": 500,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-18",
+          "estufa_nro": "18",
+          "nro_orden": "00000133",
+          "cajas_hechas": 27,
+          "total_cajas_boleta": 28,
+          "promedio_kg_caja": 37.39,
+          "kilos_equipo_item": 1009.53,
+          "cajas_acumuladas_post": 27
+        },
+        {
+          "estufa_id": "estufa-8",
+          "estufa_nro": "8",
+          "nro_orden": "00000134",
+          "cajas_hechas": 6,
+          "total_cajas_boleta": 28,
+          "promedio_kg_caja": 38.71,
+          "kilos_equipo_item": 232.26,
+          "cajas_acumuladas_post": 6
+        }
+      ],
+      "total_cajas_dia": 28,
+      "kilos_equipo_dia": 1054.9,
+      "mis_kilos_dia": 131.86,
+      "ganancia_bruta_dia": 32965,
+      "notas": "Semana inicial — Estufa 18 (27/28) + Estufa 8 inicio (6/28)",
+      "createdAt": "2026-12-02T18:00:00.000Z"
+    }
+  ],
+  "adelantos": []
+}

@@ -1,18 +1,8 @@
-import {
-  collection,
-  doc,
-  onSnapshot,
-  setDoc,
-  deleteDoc,
-  writeBatch,
-  query,
-  orderBy,
-} from 'firebase/firestore';
-import { db, isFirebaseConfigured } from '../firebase/config';
+import estadoActual from '../data/estadoActual.json';
 import { DEFAULT_PRECIO_KG, round2 } from '../utils/calculations';
-import { buildInitialSeedData } from './seedData';
 
 const LOCAL_KEYS = {
+  version: 'tabacotrack_state_version',
   estufas: 'tabacotrack_estufas',
   jornadas: 'tabacotrack_jornadas',
   adelantos: 'tabacotrack_adelantos',
@@ -40,73 +30,44 @@ function generateId(prefix = 'id') {
 }
 
 /**
- * Suscripción en tiempo real a estufas, jornadas, adelantos y configuración.
+ * Sincroniza localStorage con src/data/estadoActual.json cuando cambia la versión (ej. tras git push + redeploy).
  */
-export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSettings, onError }) {
-  if (isFirebaseConfigured && db) {
-    const unsubs = [];
+export function ensureRepoVersionSync(force = false) {
+  const storedVersion = localStorage.getItem(LOCAL_KEYS.version);
+  const repoVersion = String(estadoActual.version || '1.0.0');
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'estufas'),
-        (snap) => {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          onEstufas(list);
-        },
-        (err) => onError?.(err)
-      )
+  if (force || storedVersion !== repoVersion) {
+    localStorage.setItem(LOCAL_KEYS.version, repoVersion);
+    localStorage.setItem(LOCAL_KEYS.estufas, JSON.stringify(estadoActual.estufas || []));
+    localStorage.setItem(LOCAL_KEYS.jornadas, JSON.stringify(estadoActual.jornadas || []));
+    localStorage.setItem(LOCAL_KEYS.adelantos, JSON.stringify(estadoActual.adelantos || []));
+    localStorage.setItem(
+      LOCAL_KEYS.settings,
+      JSON.stringify(estadoActual.config || { precio_kg_actual: DEFAULT_PRECIO_KG })
     );
-
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'jornadas'), orderBy('fecha', 'desc')),
-        (snap) => {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          onJornadas(list);
-        },
-        (err) => onError?.(err)
-      )
-    );
-
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'adelantos'), orderBy('fecha', 'desc')),
-        (snap) => {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          onAdelantos(list);
-        },
-        (err) => onError?.(err)
-      )
-    );
-
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'settings', 'general'),
-        (snap) => {
-          if (snap.exists()) {
-            onSettings(snap.data());
-          } else {
-            onSettings({ precio_kg_actual: DEFAULT_PRECIO_KG });
-          }
-        },
-        (err) => onError?.(err)
-      )
-    );
-
-    return () => unsubs.forEach((u) => u());
+    localBus.dispatchEvent(new CustomEvent('change'));
   }
+}
 
-  // Fallback local reactivo
+/**
+ * Suscripción reactiva al estado local (sincronizado con estadoActual.json por versión).
+ */
+export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSettings }) {
+  ensureRepoVersionSync(false);
+
   const emitAll = () => {
-    const estufas = readLocal(LOCAL_KEYS.estufas, []);
-    const jornadas = readLocal(LOCAL_KEYS.jornadas, []).sort((a, b) =>
+    const estufas = readLocal(LOCAL_KEYS.estufas, estadoActual.estufas || []);
+    const jornadas = readLocal(LOCAL_KEYS.jornadas, estadoActual.jornadas || []).sort((a, b) =>
       (b.fecha || '').localeCompare(a.fecha || '')
     );
-    const adelantos = readLocal(LOCAL_KEYS.adelantos, []).sort((a, b) =>
+    const adelantos = readLocal(LOCAL_KEYS.adelantos, estadoActual.adelantos || []).sort((a, b) =>
       (b.fecha || '').localeCompare(a.fecha || '')
     );
-    const settings = readLocal(LOCAL_KEYS.settings, { precio_kg_actual: DEFAULT_PRECIO_KG });
+    const settings = readLocal(
+      LOCAL_KEYS.settings,
+      estadoActual.config || { precio_kg_actual: DEFAULT_PRECIO_KG }
+    );
+
     onEstufas(estufas);
     onJornadas(jornadas);
     onAdelantos(adelantos);
@@ -125,9 +86,27 @@ export function subscribeTabacoData({ onEstufas, onJornadas, onAdelantos, onSett
 }
 
 /**
- * Aplica una actualización rápida pegada en JSON (jornada + estufas + adelantos + precio opcional).
+ * Genera el JSON completo listo para pegar en src/data/estadoActual.json y hacer git push.
  */
-export async function applyQuickUpdate({ jornada, estufasDraft, adelantosDraft = [], precioKgNuevo, currentEstufas }) {
+export function buildFullRepoJson({ estufas, jornadas, adelantos, precioKgActual }) {
+  return {
+    version: new Date().toISOString(),
+    config: {
+      precio_kg_actual: Number(precioKgActual) || DEFAULT_PRECIO_KG,
+    },
+    estufas,
+    jornadas,
+    adelantos,
+  };
+}
+
+export async function applyQuickUpdate({
+  jornada,
+  estufasDraft,
+  adelantosDraft = [],
+  precioKgNuevo,
+  currentEstufas,
+}) {
   const now = new Date().toISOString();
   const updatedEstufasMap = new Map(currentEstufas.map((e) => [e.id, { ...e }]));
   const jornadaItems = [];
@@ -210,42 +189,22 @@ export async function applyQuickUpdate({ jornada, estufasDraft, adelantosDraft =
     createdAt: now,
   }));
 
-  if (isFirebaseConfigured && db) {
-    const batch = writeBatch(db);
-    for (const estufaObj of updatedEstufasMap.values()) {
-      batch.set(doc(db, 'estufas', estufaObj.id), estufaObj, { merge: true });
-    }
-    if (finalJornada) {
-      batch.set(doc(db, 'jornadas', jornadaId), finalJornada);
-    }
-    for (const ad of newAdelantos) {
-      batch.set(doc(db, 'adelantos', ad.id), ad);
-    }
-    if (precioKgNuevo && Number(precioKgNuevo) > 0) {
-      batch.set(
-        doc(db, 'settings', 'general'),
-        { precio_kg_actual: Number(precioKgNuevo) },
-        { merge: true }
-      );
-    }
-    await batch.commit();
-  } else {
-    writeLocal(LOCAL_KEYS.estufas, Array.from(updatedEstufasMap.values()));
-    if (finalJornada) {
-      const prevJornadas = readLocal(LOCAL_KEYS.jornadas, []);
-      writeLocal(LOCAL_KEYS.jornadas, [finalJornada, ...prevJornadas]);
-    }
-    if (newAdelantos.length > 0) {
-      const prevAdelantos = readLocal(LOCAL_KEYS.adelantos, []);
-      writeLocal(LOCAL_KEYS.adelantos, [...newAdelantos, ...prevAdelantos]);
-    }
-    if (precioKgNuevo && Number(precioKgNuevo) > 0) {
-      const prevSettings = readLocal(LOCAL_KEYS.settings, {});
-      writeLocal(LOCAL_KEYS.settings, {
-        ...prevSettings,
-        precio_kg_actual: Number(precioKgNuevo),
-      });
-    }
+  writeLocal(LOCAL_KEYS.estufas, Array.from(updatedEstufasMap.values()));
+
+  if (finalJornada) {
+    const prevJornadas = readLocal(LOCAL_KEYS.jornadas, []);
+    writeLocal(LOCAL_KEYS.jornadas, [finalJornada, ...prevJornadas]);
+  }
+  if (newAdelantos.length > 0) {
+    const prevAdelantos = readLocal(LOCAL_KEYS.adelantos, []);
+    writeLocal(LOCAL_KEYS.adelantos, [...newAdelantos, ...prevAdelantos]);
+  }
+  if (precioKgNuevo && Number(precioKgNuevo) > 0) {
+    const prevSettings = readLocal(LOCAL_KEYS.settings, {});
+    writeLocal(LOCAL_KEYS.settings, {
+      ...prevSettings,
+      precio_kg_actual: Number(precioKgNuevo),
+    });
   }
 }
 
@@ -267,12 +226,8 @@ export async function addEstufaManual(estufa) {
     updatedAt: now,
   };
 
-  if (isFirebaseConfigured && db) {
-    await setDoc(doc(db, 'estufas', id), payload);
-  } else {
-    const prev = readLocal(LOCAL_KEYS.estufas, []);
-    writeLocal(LOCAL_KEYS.estufas, [payload, ...prev]);
-  }
+  const prev = readLocal(LOCAL_KEYS.estufas, []);
+  writeLocal(LOCAL_KEYS.estufas, [payload, ...prev]);
   return payload;
 }
 
@@ -289,51 +244,35 @@ export async function updateEstufa(id, patch) {
     updatedAt: now,
   };
 
-  if (isFirebaseConfigured && db) {
-    await setDoc(doc(db, 'estufas', id), cleanPatch, { merge: true });
-  } else {
-    const prev = readLocal(LOCAL_KEYS.estufas, []);
-    writeLocal(
-      LOCAL_KEYS.estufas,
-      prev.map((e) => (e.id === id ? { ...e, ...cleanPatch } : e))
-    );
-  }
+  const prev = readLocal(LOCAL_KEYS.estufas, []);
+  writeLocal(
+    LOCAL_KEYS.estufas,
+    prev.map((e) => (e.id === id ? { ...e, ...cleanPatch } : e))
+  );
 }
 
 export async function deleteEstufa(id) {
-  if (isFirebaseConfigured && db) {
-    await deleteDoc(doc(db, 'estufas', id));
-  } else {
-    const prev = readLocal(LOCAL_KEYS.estufas, []);
-    writeLocal(
-      LOCAL_KEYS.estufas,
-      prev.filter((e) => e.id !== id)
-    );
-  }
+  const prev = readLocal(LOCAL_KEYS.estufas, []);
+  writeLocal(
+    LOCAL_KEYS.estufas,
+    prev.filter((e) => e.id !== id)
+  );
 }
 
 export async function updateJornada(id, patch) {
-  if (isFirebaseConfigured && db) {
-    await setDoc(doc(db, 'jornadas', id), patch, { merge: true });
-  } else {
-    const prev = readLocal(LOCAL_KEYS.jornadas, []);
-    writeLocal(
-      LOCAL_KEYS.jornadas,
-      prev.map((j) => (j.id === id ? { ...j, ...patch } : j))
-    );
-  }
+  const prev = readLocal(LOCAL_KEYS.jornadas, []);
+  writeLocal(
+    LOCAL_KEYS.jornadas,
+    prev.map((j) => (j.id === id ? { ...j, ...patch } : j))
+  );
 }
 
 export async function deleteJornada(id) {
-  if (isFirebaseConfigured && db) {
-    await deleteDoc(doc(db, 'jornadas', id));
-  } else {
-    const prev = readLocal(LOCAL_KEYS.jornadas, []);
-    writeLocal(
-      LOCAL_KEYS.jornadas,
-      prev.filter((j) => j.id !== id)
-    );
-  }
+  const prev = readLocal(LOCAL_KEYS.jornadas, []);
+  writeLocal(
+    LOCAL_KEYS.jornadas,
+    prev.filter((j) => j.id !== id)
+  );
 }
 
 export async function addAdelanto(adelanto) {
@@ -347,66 +286,25 @@ export async function addAdelanto(adelanto) {
     createdAt: new Date().toISOString(),
   };
 
-  if (isFirebaseConfigured && db) {
-    await setDoc(doc(db, 'adelantos', id), payload);
-  } else {
-    const prev = readLocal(LOCAL_KEYS.adelantos, []);
-    writeLocal(LOCAL_KEYS.adelantos, [payload, ...prev]);
-  }
+  const prev = readLocal(LOCAL_KEYS.adelantos, []);
+  writeLocal(LOCAL_KEYS.adelantos, [payload, ...prev]);
   return payload;
 }
 
 export async function deleteAdelanto(id) {
-  if (isFirebaseConfigured && db) {
-    await deleteDoc(doc(db, 'adelantos', id));
-  } else {
-    const prev = readLocal(LOCAL_KEYS.adelantos, []);
-    writeLocal(
-      LOCAL_KEYS.adelantos,
-      prev.filter((a) => a.id !== id)
-    );
-  }
+  const prev = readLocal(LOCAL_KEYS.adelantos, []);
+  writeLocal(
+    LOCAL_KEYS.adelantos,
+    prev.filter((a) => a.id !== id)
+  );
 }
 
 export async function updatePrecioKg(precio) {
   const cleanPrecio = Math.max(0, Number(precio) || DEFAULT_PRECIO_KG);
-  if (isFirebaseConfigured && db) {
-    await setDoc(doc(db, 'settings', 'general'), { precio_kg_actual: cleanPrecio }, { merge: true });
-  } else {
-    const prev = readLocal(LOCAL_KEYS.settings, {});
-    writeLocal(LOCAL_KEYS.settings, { ...prev, precio_kg_actual: cleanPrecio });
-  }
+  const prev = readLocal(LOCAL_KEYS.settings, {});
+  writeLocal(LOCAL_KEYS.settings, { ...prev, precio_kg_actual: cleanPrecio });
 }
 
-export async function loadInitialSeed() {
-  const { estufas, jornadas } = buildInitialSeedData();
-
-  if (isFirebaseConfigured && db) {
-    const batch = writeBatch(db);
-    for (const estufa of estufas) {
-      batch.set(doc(db, 'estufas', estufa.id), estufa, { merge: true });
-    }
-    for (const jornada of jornadas) {
-      batch.set(doc(db, 'jornadas', jornada.id), jornada, { merge: true });
-    }
-    batch.set(
-      doc(db, 'settings', 'general'),
-      { precio_kg_actual: DEFAULT_PRECIO_KG },
-      { merge: true }
-    );
-    await batch.commit();
-  } else {
-    const existingEstufas = readLocal(LOCAL_KEYS.estufas, []);
-    const existingJornadas = readLocal(LOCAL_KEYS.jornadas, []);
-
-    const estufaMap = new Map(existingEstufas.map((e) => [e.id, e]));
-    estufas.forEach((e) => estufaMap.set(e.id, e));
-
-    const jornadaMap = new Map(existingJornadas.map((j) => [j.id, j]));
-    jornadas.forEach((j) => jornadaMap.set(j.id, j));
-
-    writeLocal(LOCAL_KEYS.estufas, Array.from(estufaMap.values()));
-    writeLocal(LOCAL_KEYS.jornadas, Array.from(jornadaMap.values()));
-    writeLocal(LOCAL_KEYS.settings, { precio_kg_actual: DEFAULT_PRECIO_KG });
-  }
+export async function resetToRepoState() {
+  ensureRepoVersionSync(true);
 }
