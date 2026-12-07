@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Scale, Wallet, TrendingUp, Check, Layers } from 'lucide-react';
+import { Scale, Wallet, TrendingUp, Check, Layers, BarChart3 } from 'lucide-react';
 import {
+  computeCampaignAverages,
   computeCorteStats,
   DEFAULT_PRECIO_KG,
   formatCurrency,
   formatKg,
-  round2,
 } from '../utils/calculations';
 
 const PRESET_PRECIOS = [250, 300, 340, 360];
@@ -26,21 +26,16 @@ export default function DashboardCards({
     }
   }, [precioKgActual]);
 
-  const misKilosAcumulados = round2(
-    jornadas.reduce((acc, j) => acc + (Number(j.mis_kilos_dia) || 0), 0)
-  );
-  const promedioKgDia = jornadas.length > 0 ? round2(misKilosAcumulados / jornadas.length) : 0;
-
   const precioBase = Number(precioKgActual) || DEFAULT_PRECIO_KG;
-  const tuPagoTotal = Math.round(misKilosAcumulados * precioBase);
-  const gastoColectivoTotal = jornadas.reduce((acc, j) => acc + (Number(j.gasto_viaje) || 0), 0);
-  const totalAdelantos = adelantos.reduce((acc, a) => acc + (Number(a.monto) || 0), 0);
-  const libreEnMano = tuPagoTotal - gastoColectivoTotal - totalAdelantos;
 
-  const gananciaSimulada = Math.round(misKilosAcumulados * simPrecio);
-  const extraRetroactivo = gananciaSimulada - tuPagoTotal;
+  const stats = useMemo(
+    () => computeCampaignAverages({ jornadas, adelantos, precioKgActual: precioBase }),
+    [jornadas, adelantos, precioBase]
+  );
 
-  // Desglose de kilos y promedio kg/caja por tipo de corte (Bajera, Segundo corte, etc.)
+  const gananciaSimulada = Math.round(stats.misKilosAcumulados * simPrecio);
+  const extraRetroactivo = gananciaSimulada - stats.tuPagoTotal;
+
   const kilosPorCorte = useMemo(
     () => computeCorteStats({ estufas, jornadas }),
     [jornadas, estufas]
@@ -59,7 +54,7 @@ export default function DashboardCards({
     <section className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          1. Resumen Acumulado
+          Resumen Acumulado y Promedios
         </h2>
         <span className="text-xs text-zinc-500">Precio base: ${precioBase}/kg</span>
       </div>
@@ -72,12 +67,14 @@ export default function DashboardCards({
             <Scale className="h-4 w-4 text-emerald-400" />
           </div>
           <div className="mt-1.5 text-2xl font-bold text-zinc-50">
-            {formatKg(misKilosAcumulados)} kg
+            {formatKg(stats.misKilosAcumulados)} kg
           </div>
           <p className="mt-1 text-xs text-zinc-400">
-            Promedio:{' '}
-            <span className="font-semibold text-zinc-200">{formatKg(promedioKgDia)} kg/día</span> ·{' '}
-            {jornadas.length} {jornadas.length === 1 ? 'jornada' : 'jornadas'}
+            Equipo total:{' '}
+            <span className="font-semibold text-zinc-200">
+              {formatKg(stats.kilosEquipoAcumulados)} kg
+            </span>{' '}
+            · {stats.totalDias} {stats.totalDias === 1 ? 'jornada' : 'jornadas'}
           </p>
         </div>
 
@@ -89,18 +86,68 @@ export default function DashboardCards({
           </div>
           <div
             className={`mt-1.5 text-2xl font-bold ${
-              libreEnMano >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              stats.libreEnMano >= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
-            {formatCurrency(libreEnMano)}
+            {formatCurrency(stats.libreEnMano)}
           </div>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-400">
             <span>
               Tu Pago (${precioBase}/kg):{' '}
-              <strong className="text-zinc-200">{formatCurrency(tuPagoTotal)}</strong>
+              <strong className="text-zinc-200">{formatCurrency(stats.tuPagoTotal)}</strong>
             </span>
-            <span>Gasto Colectivo: -{formatCurrency(gastoColectivoTotal)}</span>
-            <span>Adelantos: -{formatCurrency(totalAdelantos)}</span>
+            <span>Gasto Colectivo: -{formatCurrency(stats.gastoColectivoTotal)}</span>
+            <span>Adelantos: -{formatCurrency(stats.totalAdelantos)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Promedios Generales por Día */}
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-emerald-400" />
+            <span className="text-sm font-semibold text-zinc-100">
+              Promedios Generales por Día
+            </span>
+          </div>
+          {stats.primeraFecha && (
+            <span className="text-[11px] text-zinc-400">
+              Desde <strong className="text-zinc-200">{stats.primeraFecha}</strong> hasta{' '}
+              <strong className="text-zinc-200">{stats.ultimaFecha}</strong>
+            </span>
+          )}
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
+            <div className="text-[11px] text-zinc-400">Días trabajados</div>
+            <div className="mt-0.5 text-lg font-bold text-zinc-100">
+              {stats.totalDias} {stats.totalDias === 1 ? 'día' : 'días'}
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              {stats.primeraFecha ? `${stats.primeraFecha} → ${stats.ultimaFecha}` : 'Sin registros'}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
+            <div className="text-[11px] text-zinc-400">Promedio kilos/día</div>
+            <div className="mt-0.5 text-lg font-bold text-emerald-300">
+              {formatKg(stats.promedioMisKilosDia)} kg/día
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              Equipo: {formatKg(stats.promedioEquipoKilosDia)} kg/día
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
+            <div className="text-[11px] text-zinc-400">Promedio plata/día</div>
+            <div className="mt-0.5 text-lg font-bold text-sky-300">
+              {formatCurrency(stats.promedioPagoDia)}/día
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              Libre en mano: {formatCurrency(stats.promedioLibreDia)}/día
+            </div>
           </div>
         </div>
       </div>

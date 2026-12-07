@@ -187,3 +187,47 @@ export function computeCorteStats({ estufas = [], jornadas = [] }) {
     }))
     .filter((entry) => entry.kilosEquipo > 0 || entry.boletaCajas > 0);
 }
+
+/**
+ * Calcula promedios generales diarios desde el primer día hasta el último día registrado.
+ */
+export function computeCampaignAverages({ jornadas = [], adelantos = [], precioKgActual }) {
+  const totalDias = jornadas.length;
+  const precioBase = Number(precioKgActual) || DEFAULT_PRECIO_KG;
+
+  const fechasOrdenadas = jornadas
+    .map((j) => j.fecha)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+
+  const primeraFecha = fechasOrdenadas[0] || '';
+  const ultimaFecha = fechasOrdenadas[fechasOrdenadas.length - 1] || '';
+
+  const misKilosAcumulados = round2(
+    jornadas.reduce((acc, j) => acc + (Number(j.mis_kilos_dia) || 0), 0)
+  );
+  const kilosEquipoAcumulados = round2(
+    jornadas.reduce((acc, j) => acc + (Number(j.kilos_equipo_dia) || 0), 0)
+  );
+
+  const tuPagoTotal = Math.round(misKilosAcumulados * precioBase);
+  const gastoColectivoTotal = jornadas.reduce((acc, j) => acc + (Number(j.gasto_viaje) || 0), 0);
+  const totalAdelantos = adelantos.reduce((acc, a) => acc + (Number(a.monto) || 0), 0);
+  const libreEnMano = tuPagoTotal - gastoColectivoTotal - totalAdelantos;
+
+  return {
+    totalDias,
+    primeraFecha,
+    ultimaFecha,
+    misKilosAcumulados,
+    kilosEquipoAcumulados,
+    tuPagoTotal,
+    gastoColectivoTotal,
+    totalAdelantos,
+    libreEnMano,
+    promedioMisKilosDia: totalDias > 0 ? round2(misKilosAcumulados / totalDias) : 0,
+    promedioEquipoKilosDia: totalDias > 0 ? round2(kilosEquipoAcumulados / totalDias) : 0,
+    promedioPagoDia: totalDias > 0 ? Math.round(tuPagoTotal / totalDias) : 0,
+    promedioLibreDia: totalDias > 0 ? Math.round(libreEnMano / totalDias) : 0,
+  };
+}

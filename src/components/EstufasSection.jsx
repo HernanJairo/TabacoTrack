@@ -13,7 +13,7 @@ import {
 import { CORTE_OPTIONS, formatKg, getEstufaStatus } from '../utils/calculations';
 
 export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, onDeleteEstufa }) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [statusFilter, setStatusFilter] = useState('Todas'); // 'Todas' | 'Incompletas' | 'Completadas'
   const [corteFilter, setCorteFilter] = useState('Todos');
   const [showForm, setShowForm] = useState(false);
