@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-07-lunes",
+  "version": "2026-12-07-lunes-v2",
   "config": {
     "precio_kg_actual": 250
   },
@@ -109,9 +109,9 @@
       "total_cajas_boleta": 21,
       "total_kg_boleta": 780,
       "promedio_kg_caja": 37.14,
-      "cajas_acumuladas": 15,
-      "nota": "16 llevadas a mesa, 1 quedó en mesa sin terminar; 1 caja colada C-252 anotada aparte",
-      "updatedAt": "2026-12-07T22:12:58.000Z"
+      "cajas_acumuladas": 16,
+      "nota": "16/21 completadas (faltan 5: 4 en estiba + 1 que quedó en mesa). Además se hizo 1 caja adelantada (C-252) de la estufa siguiente.",
+      "updatedAt": "2026-12-07T22:19:20.000Z"
     }
   ],
   "jornadas": [
@@ -140,18 +140,29 @@
           "estufa_nro": "6",
           "nro_orden": "14",
           "corte": "Bajera",
-          "cajas_hechas": 15,
+          "cajas_hechas": 16,
           "total_cajas_boleta": 21,
           "promedio_kg_caja": 37.14,
-          "kilos_equipo_item": 557.1,
-          "cajas_acumuladas_post": 15
+          "kilos_equipo_item": 594.3,
+          "cajas_acumuladas_post": 16
+        },
+        {
+          "estufa_id": "adelanto-c252",
+          "estufa_nro": "Próx. (C-252)",
+          "nro_orden": "",
+          "corte": "Bajera",
+          "cajas_hechas": 1,
+          "total_cajas_boleta": 1,
+          "promedio_kg_caja": 37.5,
+          "kilos_equipo_item": 37.5,
+          "cajas_acumuladas_post": 1
         }
       ],
-      "total_cajas_dia": 41,
-      "kilos_equipo_dia": 1630.1,
-      "mis_kilos_dia": 203.76,
-      "ganancia_bruta_dia": 50940,
-      "notas": "Estufa 11 completada (26/26, 1073.0 kg) + Estufa 6 (15/21, 557.1 kg; 1 quedó en mesa)",
+      "total_cajas_dia": 43,
+      "kilos_equipo_dia": 1704.8,
+      "mis_kilos_dia": 213.1,
+      "ganancia_bruta_dia": 53275,
+      "notas": "Estufa 11 completada (26/26, 1073.0 kg) + Estufa 6 (16/21, 594.3 kg; faltan 5: 4 estiba + 1 mesa) + 1 caja adelantada C-252 (37.5 kg est.)",
       "createdAt": "2026-12-07T22:12:58.000Z"
     },
     {
