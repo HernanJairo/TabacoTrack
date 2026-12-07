@@ -245,8 +245,12 @@ export default function JornadasHistory({
                       <div>
                         <span className="text-[10px] text-zinc-500">Gasto de viaje</span>
                         <div className="inline-flex items-center gap-1 font-medium text-rose-300">
-                          <Bus className="h-3 w-3" />-{formatCurrency(gastoViaje)}
+                          <Bus className="h-3 w-3 shrink-0" />
+                          <span>-{formatCurrency(gastoViaje)}</span>
                         </div>
+                        {j.transporte && (
+                          <div className="truncate text-[10px] text-zinc-500">{j.transporte}</div>
+                        )}
                       </div>
                     </div>
                   </>

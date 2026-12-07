@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-07T03:55:09.000Z",
+  "version": "2026-12-07T04:00:59.000Z",
   "config": {
     "precio_kg_actual": 250
   },
@@ -89,8 +89,8 @@
       "fecha": "2026-12-05",
       "etiqueta_dia": "Sábado",
       "integrantes_dia": 8,
-      "transporte": "Colectivo",
-      "gasto_viaje": 1400,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 2800,
       "precio_kg_aplicado": 250,
       "items": [
         {
@@ -128,8 +128,8 @@
       "fecha": "2026-12-04",
       "etiqueta_dia": "Viernes",
       "integrantes_dia": 8,
-      "transporte": "Colectivo",
-      "gasto_viaje": 1400,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 2800,
       "precio_kg_aplicado": 250,
       "items": [
         {
@@ -189,8 +189,8 @@
       "fecha": "2026-12-03",
       "etiqueta_dia": "Jueves",
       "integrantes_dia": 8,
-      "transporte": "Colectivo",
-      "gasto_viaje": 1400,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 2800,
       "precio_kg_aplicado": 250,
       "items": [
         {
@@ -228,7 +228,7 @@
       "fecha": "2026-12-02",
       "etiqueta_dia": "Miércoles",
       "integrantes_dia": 8,
-      "transporte": "Colectivo",
+      "transporte": "Colectivo (Solo ida - vuelta en auto)",
       "gasto_viaje": 1400,
       "precio_kg_aplicado": 250,
       "items": [

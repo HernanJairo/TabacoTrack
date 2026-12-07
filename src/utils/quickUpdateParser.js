@@ -11,8 +11,8 @@ export const EXAMPLE_JSON = `{
   "fecha": "${new Date().toISOString().slice(0, 10)}",
   "etiqueta_dia": "Lunes",
   "integrantes_dia": 8,
-  "transporte": "Colectivo",
-  "gasto_viaje": 1400,
+  "transporte": "Colectivo (Ida y vuelta)",
+  "gasto_viaje": 2800,
   "estufas": [
     {
       "estufa_nro": "8",

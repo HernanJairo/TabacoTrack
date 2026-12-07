@@ -1,7 +1,7 @@
 export const DEFAULT_PRECIO_KG = 250;
 export const DEFAULT_INTEGRANTES = 8;
-export const DEFAULT_TRANSPORTE = 'Colectivo';
-export const DEFAULT_TRANSPORTE_COSTO = 1400;
+export const DEFAULT_TRANSPORTE = 'Colectivo (Ida y vuelta)';
+export const DEFAULT_TRANSPORTE_COSTO = 2800;
 
 export const CORTE_OPTIONS = [
   'Bajera',
@@ -11,16 +11,19 @@ export const CORTE_OPTIONS = [
 ];
 
 export const TRANSPORTE_OPTIONS = [
-  { id: 'Colectivo', label: 'Colectivo', costo: 1400 },
+  { id: 'Colectivo (Ida y vuelta)', label: 'Colectivo (Ida y vuelta)', costo: 2800 },
+  { id: 'Colectivo (Solo ida)', label: 'Colectivo (Solo ida)', costo: 1400 },
   { id: 'Moto 110', label: 'Moto 110', costo: 500 },
   { id: 'Sin gasto', label: 'Sin gasto', costo: 0 },
 ];
 
 export function getTransporteCosto(transporte) {
-  const found = TRANSPORTE_OPTIONS.find(
-    (opt) => opt.id.toLowerCase() === String(transporte || '').toLowerCase()
-  );
-  return found ? found.costo : DEFAULT_TRANSPORTE_COSTO;
+  const normalized = String(transporte || '').toLowerCase();
+  const found = TRANSPORTE_OPTIONS.find((opt) => opt.id.toLowerCase() === normalized);
+  if (found) return found.costo;
+  if (normalized.includes('solo ida')) return 1400;
+  if (normalized.includes('colectivo')) return 2800;
+  return DEFAULT_TRANSPORTE_COSTO;
 }
 
 /**
