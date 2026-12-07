@@ -1,0 +1,118 @@
+export const DEFAULT_PRECIO_KG = 250;
+export const DEFAULT_INTEGRANTES = 8;
+
+export const TRANSPORTE_OPTIONS = [
+  { id: 'Moto 110', label: 'Moto 110', costo: 500 },
+  { id: 'Colectivo', label: 'Colectivo', costo: 1500 },
+  { id: 'Sin gasto', label: 'Sin gasto', costo: 0 },
+];
+
+export function getTransporteCosto(transporte) {
+  const found = TRANSPORTE_OPTIONS.find(
+    (opt) => opt.id.toLowerCase() === String(transporte || '').toLowerCase()
+  );
+  return found ? found.costo : 500;
+}
+
+/**
+ * Calcula el estado de semáforo de una estufa según cajas_acumuladas vs total_cajas_boleta.
+ */
+export function getEstufaStatus(estufa) {
+  const total = Number(estufa?.total_cajas_boleta) || 0;
+  const acumuladas = Number(estufa?.cajas_acumuladas) || 0;
+  const restantes = Math.max(0, total - acumuladas);
+  const progressPct = total > 0 ? Math.min(100, Math.round((acumuladas / total) * 100)) : 0;
+
+  if (total > 0 && acumuladas >= total) {
+    return {
+      status: 'VERDE',
+      emoji: '🟢',
+      label: 'Completada',
+      detail: `${acumuladas}/${total} cajas`,
+      restantes: 0,
+      progressPct: 100,
+      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      dotClass: 'bg-emerald-400',
+      barClass: 'bg-emerald-500',
+    };
+  }
+
+  if (acumuladas > 0 && acumuladas < total) {
+    return {
+      status: 'AMARILLO',
+      emoji: '🟡',
+      label: 'Incompleta',
+      detail: `Faltan ${restantes} cajas`,
+      restantes,
+      progressPct,
+      badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      dotClass: 'bg-amber-400',
+      barClass: 'bg-amber-400',
+    };
+  }
+
+  return {
+    status: 'ROJO',
+    emoji: '🔴',
+    label: 'Faltante / Pendiente',
+    detail: `Sin empezar (0/${total})`,
+    restantes: total,
+    progressPct: 0,
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    dotClass: 'bg-rose-500',
+    barClass: 'bg-rose-500',
+  };
+}
+
+export function round2(value) {
+  return Math.round((Number(value) || 0) * 100) / 100;
+}
+
+export function formatCurrency(value) {
+  const num = Number(value) || 0;
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0,
+  }).format(num);
+}
+
+export function formatKg(value) {
+  const num = Number(value) || 0;
+  return new Intl.NumberFormat('es-AR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(num);
+}
+
+export function calculateJornadaTotals({
+  items = [],
+  integrantes_dia = DEFAULT_INTEGRANTES,
+  transporte = 'Moto 110',
+  gasto_viaje_override = null,
+  precio_kg = DEFAULT_PRECIO_KG,
+}) {
+  const integrantes = Math.max(1, Number(integrantes_dia) || DEFAULT_INTEGRANTES);
+  const total_cajas_dia = items.reduce((acc, item) => acc + (Number(item.cajas_hechas) || 0), 0);
+  const kilos_equipo_dia = round2(
+    items.reduce((acc, item) => {
+      const prom = Number(item.promedio_kg_caja) || 0;
+      const cajas = Number(item.cajas_hechas) || 0;
+      return acc + cajas * prom;
+    }, 0)
+  );
+  const mis_kilos_dia = round2(kilos_equipo_dia / integrantes);
+  const gasto_viaje =
+    gasto_viaje_override !== null && gasto_viaje_override !== undefined
+      ? Number(gasto_viaje_override) || 0
+      : getTransporteCosto(transporte);
+  const ganancia_bruta_dia = Math.round(mis_kilos_dia * (Number(precio_kg) || DEFAULT_PRECIO_KG));
+
+  return {
+    total_cajas_dia,
+    kilos_equipo_dia,
+    mis_kilos_dia,
+    gasto_viaje,
+    ganancia_bruta_dia,
+  };
+}
