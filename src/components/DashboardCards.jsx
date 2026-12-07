@@ -32,13 +32,13 @@ export default function DashboardCards({
   const promedioKgDia = jornadas.length > 0 ? round2(misKilosAcumulados / jornadas.length) : 0;
 
   const precioBase = Number(precioKgActual) || DEFAULT_PRECIO_KG;
-  const gananciaBrutaAcumulada = Math.round(misKilosAcumulados * precioBase);
-  const gastoTotalViajes = jornadas.reduce((acc, j) => acc + (Number(j.gasto_viaje) || 0), 0);
+  const tuPagoTotal = Math.round(misKilosAcumulados * precioBase);
+  const gastoColectivoTotal = jornadas.reduce((acc, j) => acc + (Number(j.gasto_viaje) || 0), 0);
   const totalAdelantos = adelantos.reduce((acc, a) => acc + (Number(a.monto) || 0), 0);
-  const saldoNetoBolsillo = gananciaBrutaAcumulada - gastoTotalViajes - totalAdelantos;
+  const libreEnMano = tuPagoTotal - gastoColectivoTotal - totalAdelantos;
 
   const gananciaSimulada = Math.round(misKilosAcumulados * simPrecio);
-  const extraRetroactivo = gananciaSimulada - gananciaBrutaAcumulada;
+  const extraRetroactivo = gananciaSimulada - tuPagoTotal;
 
   // Desglose de kilos por tipo de corte (Bajera, Segundo corte, Tercer corte, etc.)
   const kilosPorCorte = useMemo(() => {
@@ -102,22 +102,25 @@ export default function DashboardCards({
           </p>
         </div>
 
-        {/* Saldo Neto en Bolsillo */}
+        {/* Libre en Mano */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Saldo Neto en Bolsillo</span>
+            <span className="text-xs font-medium text-zinc-400">Libre en Mano</span>
             <Wallet className="h-4 w-4 text-sky-400" />
           </div>
           <div
             className={`mt-1.5 text-2xl font-bold ${
-              saldoNetoBolsillo >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              libreEnMano >= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
-            {formatCurrency(saldoNetoBolsillo)}
+            {formatCurrency(libreEnMano)}
           </div>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-400">
-            <span>Bruto: {formatCurrency(gananciaBrutaAcumulada)}</span>
-            <span>Viajes: -{formatCurrency(gastoTotalViajes)}</span>
+            <span>
+              Tu Pago (${precioBase}/kg):{' '}
+              <strong className="text-zinc-200">{formatCurrency(tuPagoTotal)}</strong>
+            </span>
+            <span>Gasto Colectivo: -{formatCurrency(gastoColectivoTotal)}</span>
             <span>Adelantos: -{formatCurrency(totalAdelantos)}</span>
           </div>
         </div>

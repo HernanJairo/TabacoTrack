@@ -57,11 +57,10 @@ export default function JornadasHistory({
         <div className="space-y-2.5">
           {jornadas.map((j) => {
             const isEditing = editingId === j.id;
-            const gananciaDia = Math.round(
+            const tuPagoDia = Math.round(
               (Number(j.mis_kilos_dia) || 0) * (Number(precioKgActual) || DEFAULT_PRECIO_KG)
             );
             const gastoViaje = Number(j.gasto_viaje) || 0;
-            const netoDia = gananciaDia - gastoViaje;
 
             return (
               <article
@@ -83,14 +82,10 @@ export default function JornadasHistory({
 
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                        netoDia >= 0
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-rose-500/15 text-rose-300'
-                      }`}
-                      title="Neto ganado ese día (ganancia - viaje)"
+                      className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300"
+                      title="Tu Pago del día (tus kilos × precio/kg)"
                     >
-                      Neto: {formatCurrency(netoDia)}
+                      Tu Pago: {formatCurrency(tuPagoDia)}
                     </span>
 
                     {isEditing ? (
@@ -242,13 +237,13 @@ export default function JornadasHistory({
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-zinc-500">Ganancia bruta</span>
+                        <span className="text-[10px] text-zinc-500">Tu Pago del día</span>
                         <div className="font-semibold text-zinc-100">
-                          {formatCurrency(gananciaDia)}
+                          {formatCurrency(tuPagoDia)}
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-zinc-500">Viaje / Colectivo</span>
+                        <span className="text-[10px] text-zinc-500">Gasto de viaje</span>
                         <div className="inline-flex items-center gap-1 font-medium text-rose-300">
                           <Bus className="h-3 w-3" />-{formatCurrency(gastoViaje)}
                         </div>
