@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Scale, Wallet, TrendingUp, Check, Layers } from 'lucide-react';
 import {
-  DEFAULT_INTEGRANTES,
+  computeCorteStats,
   DEFAULT_PRECIO_KG,
   formatCurrency,
   formatKg,
@@ -40,32 +40,11 @@ export default function DashboardCards({
   const gananciaSimulada = Math.round(misKilosAcumulados * simPrecio);
   const extraRetroactivo = gananciaSimulada - tuPagoTotal;
 
-  // Desglose de kilos por tipo de corte (Bajera, Segundo corte, Tercer corte, etc.)
-  const kilosPorCorte = useMemo(() => {
-    const estufaCorteMap = new Map(
-      estufas.map((e) => [String(e.estufa_nro).trim(), e.corte || 'Sin corte'])
-    );
-    const acc = new Map();
-
-    for (const j of jornadas) {
-      const integrantes = Math.max(1, Number(j.integrantes_dia) || DEFAULT_INTEGRANTES);
-      for (const item of j.items || []) {
-        const corte =
-          item.corte ||
-          estufaCorteMap.get(String(item.estufa_nro).trim()) ||
-          'Sin corte';
-        const kgEquipo = Number(item.kilos_equipo_item) || 0;
-        const misKg = kgEquipo / integrantes;
-
-        const prev = acc.get(corte) || { corte, kilosEquipo: 0, misKilos: 0 };
-        prev.kilosEquipo = round2(prev.kilosEquipo + kgEquipo);
-        prev.misKilos = round2(prev.misKilos + misKg);
-        acc.set(corte, prev);
-      }
-    }
-
-    return Array.from(acc.values());
-  }, [jornadas, estufas]);
+  // Desglose de kilos y promedio kg/caja por tipo de corte (Bajera, Segundo corte, etc.)
+  const kilosPorCorte = useMemo(
+    () => computeCorteStats({ estufas, jornadas }),
+    [jornadas, estufas]
+  );
 
   const handleApplyPrecio = async () => {
     setSavingPrecio(true);
@@ -144,8 +123,15 @@ export default function DashboardCards({
                 key={c.corte}
                 className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2"
               >
-                <div className="text-[11px] font-semibold text-sky-300">{c.corte}</div>
-                <div className="mt-0.5 text-sm font-bold text-zinc-100">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="text-[11px] font-semibold text-sky-300">{c.corte}</span>
+                  {c.promedioKgCaja > 0 && (
+                    <span className="rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                      {formatKg(c.promedioKgCaja)} kg/caja
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 text-sm font-bold text-zinc-100">
                   {formatKg(c.misKilos)} kg{' '}
                   <span className="text-[10px] font-normal text-zinc-400">tuyos</span>
                 </div>

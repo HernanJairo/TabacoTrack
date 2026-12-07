@@ -312,6 +312,16 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
                             {estufa.total_kg_boleta} kg · {formatKg(estufa.promedio_kg_caja)}{' '}
                             kg/caja
                           </p>
+                          {(estufa.variedad || estufa.lote) && !isEditing && (
+                            <p className="mt-0.5 text-[11px] text-zinc-400">
+                              {estufa.variedad ? `Var: ${estufa.variedad}` : ''}
+                              {estufa.variedad && estufa.lote ? ' · ' : ''}
+                              {estufa.lote ? `Lote: ${estufa.lote}` : ''}
+                            </p>
+                          )}
+                          {estufa.nota && !isEditing && (
+                            <p className="mt-0.5 text-[11px] text-amber-300/90">{estufa.nota}</p>
+                          )}
                           {(estufa.fecha_carga || estufa.fecha_entrega) && !isEditing && (
                             <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
                               <Calendar className="h-3 w-3" />

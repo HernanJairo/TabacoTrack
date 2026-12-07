@@ -128,3 +128,62 @@ export function calculateJornadaTotals({
     ganancia_bruta_dia,
   };
 }
+
+/**
+ * Agrupa kilos trabajados (equipo y propios) y promedio real kg/caja por cada tipo de corte.
+ */
+export function computeCorteStats({ estufas = [], jornadas = [] }) {
+  const estufaCorteMap = new Map(
+    estufas.map((e) => [String(e.estufa_nro).trim(), e.corte || 'Sin corte'])
+  );
+  const acc = new Map();
+
+  // 1. Sumar totales de boletas por corte para calcular promedio real kg/caja
+  for (const e of estufas) {
+    const corte = e.corte || 'Sin corte';
+    const prev = acc.get(corte) || {
+      corte,
+      kilosEquipo: 0,
+      misKilos: 0,
+      boletaKg: 0,
+      boletaCajas: 0,
+      promedioKgCaja: 0,
+    };
+    prev.boletaKg += Number(e.total_kg_boleta) || 0;
+    prev.boletaCajas += Number(e.total_cajas_boleta) || 0;
+    acc.set(corte, prev);
+  }
+
+  // 2. Sumar kilos trabajados en jornadas por corte
+  for (const j of jornadas) {
+    const integrantes = Math.max(1, Number(j.integrantes_dia) || DEFAULT_INTEGRANTES);
+    for (const item of j.items || []) {
+      const corte =
+        item.corte ||
+        estufaCorteMap.get(String(item.estufa_nro).trim()) ||
+        'Sin corte';
+      const kgEquipo = Number(item.kilos_equipo_item) || 0;
+      const misKg = kgEquipo / integrantes;
+
+      const prev = acc.get(corte) || {
+        corte,
+        kilosEquipo: 0,
+        misKilos: 0,
+        boletaKg: 0,
+        boletaCajas: 0,
+        promedioKgCaja: 0,
+      };
+      prev.kilosEquipo = round2(prev.kilosEquipo + kgEquipo);
+      prev.misKilos = round2(prev.misKilos + misKg);
+      acc.set(corte, prev);
+    }
+  }
+
+  return Array.from(acc.values())
+    .map((entry) => ({
+      ...entry,
+      promedioKgCaja:
+        entry.boletaCajas > 0 ? round2(entry.boletaKg / entry.boletaCajas) : 0,
+    }))
+    .filter((entry) => entry.kilosEquipo > 0 || entry.boletaCajas > 0);
+}
