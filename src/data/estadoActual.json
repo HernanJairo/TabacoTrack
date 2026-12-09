@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-08-martes",
+  "version": "2026-12-08-martes-v2",
   "config": {
     "precio_kg_actual": 250
   },
@@ -152,8 +152,8 @@
       "fecha": "2026-12-08",
       "etiqueta_dia": "Martes (Feriado)",
       "integrantes_dia": 8,
-      "transporte": "Colectivo (Ida y vuelta)",
-      "gasto_viaje": 2800,
+      "transporte": "Auto ($2000 ida + $2000 vuelta con hijo de encargada)",
+      "gasto_viaje": 4000,
       "precio_kg_aplicado": 250,
       "items": [
         {
