@@ -203,6 +203,10 @@ export function computeCampaignAverages({ jornadas = [], adelantos = [], precioK
   const primeraFecha = fechasOrdenadas[0] || '';
   const ultimaFecha = fechasOrdenadas[fechasOrdenadas.length - 1] || '';
 
+  const totalCajasAcumuladas = jornadas.reduce(
+    (acc, j) => acc + (Number(j.total_cajas_dia) || 0),
+    0
+  );
   const misKilosAcumulados = round2(
     jornadas.reduce((acc, j) => acc + (Number(j.mis_kilos_dia) || 0), 0)
   );
@@ -214,20 +218,24 @@ export function computeCampaignAverages({ jornadas = [], adelantos = [], precioK
   const gastoColectivoTotal = jornadas.reduce((acc, j) => acc + (Number(j.gasto_viaje) || 0), 0);
   const totalAdelantos = adelantos.reduce((acc, a) => acc + (Number(a.monto) || 0), 0);
   const libreEnMano = tuPagoTotal - gastoColectivoTotal - totalAdelantos;
+  const libreTransporteTotal = tuPagoTotal - gastoColectivoTotal;
 
   return {
     totalDias,
     primeraFecha,
     ultimaFecha,
+    totalCajasAcumuladas,
     misKilosAcumulados,
     kilosEquipoAcumulados,
     tuPagoTotal,
     gastoColectivoTotal,
     totalAdelantos,
     libreEnMano,
+    promedioCajasDia: totalDias > 0 ? Math.round((totalCajasAcumuladas / totalDias) * 10) / 10 : 0,
     promedioMisKilosDia: totalDias > 0 ? round2(misKilosAcumulados / totalDias) : 0,
     promedioEquipoKilosDia: totalDias > 0 ? round2(kilosEquipoAcumulados / totalDias) : 0,
     promedioPagoDia: totalDias > 0 ? Math.round(tuPagoTotal / totalDias) : 0,
+    promedioLibreTransporteDia: totalDias > 0 ? Math.round(libreTransporteTotal / totalDias) : 0,
     promedioLibreDia: totalDias > 0 ? Math.round(libreEnMano / totalDias) : 0,
   };
 }

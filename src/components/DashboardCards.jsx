@@ -102,18 +102,19 @@ export default function DashboardCards({
         </div>
       </div>
 
-      {/* Promedios Generales por Día */}
+      {/* Promedios por Jornada */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-emerald-400" />
             <span className="text-sm font-semibold text-zinc-100">
-              Promedios Generales por Día
+              Promedios por Jornada
             </span>
           </div>
           {stats.primeraFecha && (
             <span className="text-[11px] text-zinc-400">
-              Desde <strong className="text-zinc-200">{stats.primeraFecha}</strong> hasta{' '}
+              {stats.totalDias} {stats.totalDias === 1 ? 'día' : 'días'} · Desde{' '}
+              <strong className="text-zinc-200">{stats.primeraFecha}</strong> hasta{' '}
               <strong className="text-zinc-200">{stats.ultimaFecha}</strong>
             </span>
           )}
@@ -121,19 +122,21 @@ export default function DashboardCards({
 
         <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
-            <div className="text-[11px] text-zinc-400">Días trabajados</div>
-            <div className="mt-0.5 text-lg font-bold text-zinc-100">
-              {stats.totalDias} {stats.totalDias === 1 ? 'día' : 'días'}
+            <div className="text-[11px] text-zinc-400">Promedio de Cajas por Día</div>
+            <div className="mt-0.5 text-lg font-bold text-amber-300">
+              {formatKg(stats.promedioCajasDia)} cajas/día
             </div>
             <div className="text-[11px] text-zinc-500">
-              {stats.primeraFecha ? `${stats.primeraFecha} → ${stats.ultimaFecha}` : 'Sin registros'}
+              Total campaña: {stats.totalCajasAcumuladas} cajas ({stats.totalDias}{' '}
+              {stats.totalDias === 1 ? 'día' : 'días'})
             </div>
           </div>
 
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
-            <div className="text-[11px] text-zinc-400">Promedio kilos/día</div>
+            <div className="text-[11px] text-zinc-400">Promedio de Kilos por Día</div>
             <div className="mt-0.5 text-lg font-bold text-emerald-300">
-              {formatKg(stats.promedioMisKilosDia)} kg/día
+              {formatKg(stats.promedioMisKilosDia)} kg/día{' '}
+              <span className="text-xs font-normal text-zinc-400">tuyos</span>
             </div>
             <div className="text-[11px] text-zinc-500">
               Equipo: {formatKg(stats.promedioEquipoKilosDia)} kg/día
@@ -141,12 +144,13 @@ export default function DashboardCards({
           </div>
 
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
-            <div className="text-[11px] text-zinc-400">Promedio plata/día</div>
+            <div className="text-[11px] text-zinc-400">Promedio de Ganancia por Día</div>
             <div className="mt-0.5 text-lg font-bold text-sky-300">
-              {formatCurrency(stats.promedioPagoDia)}/día
+              {formatCurrency(stats.promedioLibreTransporteDia)} / día{' '}
+              <span className="text-xs font-normal text-zinc-400">libres</span>
             </div>
             <div className="text-[11px] text-zinc-500">
-              Libre en mano: {formatCurrency(stats.promedioLibreDia)}/día
+              Antes de movilidad: {formatCurrency(stats.promedioPagoDia)} / día
             </div>
           </div>
         </div>
