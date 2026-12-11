@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09-miercoles",
+  "version": "2026-12-11-viernes",
   "config": {
     "precio_kg_actual": 250
   },
@@ -173,12 +173,185 @@
       "total_cajas_boleta": 22,
       "total_kg_boleta": 854,
       "promedio_kg_caja": 38.82,
-      "cajas_acumuladas": 6,
-      "nota": "6/22 completadas (232.9 kg); faltan 16 cajas (621.1 kg).",
-      "updatedAt": "2026-12-10T01:16:52.000Z"
+      "cajas_acumuladas": 22,
+      "nota": "22/22 completadas (6 el 09/12 + 16 el 10/12).",
+      "updatedAt": "2026-12-11T21:50:36.000Z"
+    },
+    {
+      "id": "estufa-12",
+      "nro_orden": "000005",
+      "estufa_nro": "12",
+      "corte": "Bajera",
+      "fecha_carga": "",
+      "fecha_entrega": "",
+      "total_cajas_boleta": 30,
+      "total_kg_boleta": 1147,
+      "promedio_kg_caja": 38.23,
+      "cajas_acumuladas": 30,
+      "nota": "30/30 completadas el 10/12.",
+      "updatedAt": "2026-12-11T21:50:36.000Z"
+    },
+    {
+      "id": "estufa-3",
+      "nro_orden": "0000010",
+      "estufa_nro": "3",
+      "corte": "Bajera",
+      "fecha_carga": "",
+      "fecha_entrega": "",
+      "total_cajas_boleta": 18,
+      "total_kg_boleta": 723,
+      "promedio_kg_caja": 40.17,
+      "cajas_acumuladas": 18,
+      "nota": "12 cajas (482.0 kg) el 10/12 + 6 cajas (241.0 kg) el 11/12.",
+      "updatedAt": "2026-12-11T21:50:36.000Z"
+    },
+    {
+      "id": "estufa-18-ord15",
+      "nro_orden": "0000015",
+      "estufa_nro": "18",
+      "corte": "Mixta (Bajera + 2° Corte)",
+      "fecha_carga": "",
+      "fecha_entrega": "",
+      "total_cajas_boleta": 22,
+      "total_kg_boleta": 923,
+      "promedio_kg_caja": 41.95,
+      "cajas_acumuladas": 22,
+      "desglose_cortes": [
+        { "corte": "Bajera", "cajas": 5, "kg": 204 },
+        { "corte": "2° Corte", "cajas": 17, "kg": 719 }
+      ],
+      "nota": "Mixta: 5 Bajera (A-317, F-168, 000, C-38, F-82 = 204.0 kg) + 17 2° Corte (719.0 kg).",
+      "updatedAt": "2026-12-11T21:50:36.000Z"
+    },
+    {
+      "id": "estufa-2ital",
+      "nro_orden": "0000017",
+      "estufa_nro": "2° Ital.",
+      "corte": "2° Corte",
+      "fecha_carga": "",
+      "fecha_entrega": "",
+      "total_cajas_boleta": 30,
+      "total_kg_boleta": 1192,
+      "promedio_kg_caja": 39.73,
+      "cajas_acumuladas": 20,
+      "nota": "20/30 completadas (794.7 kg); faltan 10 cajas (397.3 kg).",
+      "updatedAt": "2026-12-11T21:50:36.000Z"
     }
   ],
   "jornadas": [
+    {
+      "id": "jornada-2026-12-11",
+      "fecha": "2026-12-11",
+      "etiqueta_dia": "Viernes",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 3000,
+      "tarifa_cole_ref": 3000,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-3",
+          "estufa_nro": "3",
+          "nro_orden": "0000010",
+          "corte": "Bajera",
+          "cajas_hechas": 6,
+          "total_cajas_boleta": 18,
+          "promedio_kg_caja": 40.17,
+          "kilos_equipo_item": 241,
+          "cajas_acumuladas_post": 18
+        },
+        {
+          "estufa_id": "estufa-18-ord15",
+          "estufa_nro": "18",
+          "nro_orden": "0000015",
+          "corte": "Bajera",
+          "cajas_hechas": 5,
+          "total_cajas_boleta": 22,
+          "promedio_kg_caja": 40.8,
+          "kilos_equipo_item": 204,
+          "cajas_acumuladas_post": 22
+        },
+        {
+          "estufa_id": "estufa-18-ord15",
+          "estufa_nro": "18",
+          "nro_orden": "0000015",
+          "corte": "2° Corte",
+          "cajas_hechas": 17,
+          "total_cajas_boleta": 22,
+          "promedio_kg_caja": 42.29,
+          "kilos_equipo_item": 719,
+          "cajas_acumuladas_post": 22
+        },
+        {
+          "estufa_id": "estufa-2ital",
+          "estufa_nro": "2° Ital.",
+          "nro_orden": "0000017",
+          "corte": "2° Corte",
+          "cajas_hechas": 20,
+          "total_cajas_boleta": 30,
+          "promedio_kg_caja": 39.73,
+          "kilos_equipo_item": 794.7,
+          "cajas_acumuladas_post": 20
+        }
+      ],
+      "total_cajas_dia": 48,
+      "kilos_equipo_dia": 1958.7,
+      "mis_kilos_dia": 244.84,
+      "ganancia_bruta_dia": 61210,
+      "notas": "11 Bajera (445.0 kg) + 37 2° Corte (1513.7 kg) — Cierre Estufa 3, Estufa 18 mixta completa y Estufa 2° Ital. (20/30)",
+      "createdAt": "2026-12-11T21:50:36.000Z"
+    },
+    {
+      "id": "jornada-2026-12-10",
+      "fecha": "2026-12-10",
+      "etiqueta_dia": "Jueves",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 2800,
+      "tarifa_cole_ref": 2800,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-7",
+          "estufa_nro": "7",
+          "nro_orden": "0000012",
+          "corte": "Bajera",
+          "cajas_hechas": 16,
+          "total_cajas_boleta": 22,
+          "promedio_kg_caja": 38.82,
+          "kilos_equipo_item": 621.1,
+          "cajas_acumuladas_post": 22
+        },
+        {
+          "estufa_id": "estufa-12",
+          "estufa_nro": "12",
+          "nro_orden": "000005",
+          "corte": "Bajera",
+          "cajas_hechas": 30,
+          "total_cajas_boleta": 30,
+          "promedio_kg_caja": 38.23,
+          "kilos_equipo_item": 1147,
+          "cajas_acumuladas_post": 30
+        },
+        {
+          "estufa_id": "estufa-3",
+          "estufa_nro": "3",
+          "nro_orden": "0000010",
+          "corte": "Bajera",
+          "cajas_hechas": 12,
+          "total_cajas_boleta": 18,
+          "promedio_kg_caja": 40.17,
+          "kilos_equipo_item": 482,
+          "cajas_acumuladas_post": 12
+        }
+      ],
+      "total_cajas_dia": 58,
+      "kilos_equipo_dia": 2250.1,
+      "mis_kilos_dia": 281.26,
+      "ganancia_bruta_dia": 70315,
+      "notas": "Cierre Estufa 7 (16/22, 621.1 kg) + Estufa 12 completada (30/30, 1147.0 kg) + Estufa 3 inicio (12/18, 482.0 kg)",
+      "createdAt": "2026-12-10T21:50:36.000Z"
+    },
     {
       "id": "jornada-2026-12-09",
       "fecha": "2026-12-09",
@@ -473,8 +646,9 @@
       "fecha": "2026-12-02",
       "etiqueta_dia": "Miércoles",
       "integrantes_dia": 8,
-      "transporte": "Colectivo (Solo ida - vuelta en auto)",
-      "gasto_viaje": 1400,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 2800,
+      "tarifa_cole_ref": 2800,
       "precio_kg_aplicado": 250,
       "items": [
         {

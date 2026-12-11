@@ -45,7 +45,11 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
   const availableCortes = useMemo(() => {
     const set = new Set(CORTE_OPTIONS);
     for (const e of estufas) {
-      if (e.corte) set.add(e.corte);
+      if (Array.isArray(e.desglose_cortes) && e.desglose_cortes.length > 0) {
+        e.desglose_cortes.forEach((seg) => seg.corte && set.add(seg.corte));
+      } else if (e.corte) {
+        set.add(e.corte);
+      }
     }
     return ['Todos', ...Array.from(set)];
   }, [estufas]);
@@ -56,7 +60,12 @@ export default function EstufasSection({ estufas, onAddEstufa, onUpdateEstufa, o
         const st = getEstufaStatus(e).status;
         if (statusFilter === 'Completadas' && st !== 'VERDE') return false;
         if (statusFilter === 'Incompletas' && st === 'VERDE') return false;
-        if (corteFilter !== 'Todos' && (e.corte || '') !== corteFilter) return false;
+        if (corteFilter !== 'Todos') {
+          if (Array.isArray(e.desglose_cortes) && e.desglose_cortes.length > 0) {
+            return e.desglose_cortes.some((seg) => seg.corte === corteFilter);
+          }
+          if ((e.corte || '') !== corteFilter) return false;
+        }
         return true;
       })
       .sort((a, b) => {

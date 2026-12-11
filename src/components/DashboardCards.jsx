@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Scale, Wallet, TrendingUp, Check, Layers, BarChart3 } from 'lucide-react';
+import { Scale, Wallet, TrendingUp, Check, Layers, BarChart3, Bus } from 'lucide-react';
 import {
   computeCampaignAverages,
   computeCorteStats,
@@ -151,6 +151,57 @@ export default function DashboardCards({
             </div>
             <div className="text-[11px] text-zinc-500">
               Antes de movilidad: {formatCurrency(stats.promedioPagoDia)} / día
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Control y Promedio de Pasajes (Mío vs. Referencia Colectivo) */}
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Bus className="h-4 w-4 text-amber-400" />
+            <span className="text-sm font-semibold text-zinc-100">
+              Control y Promedio de Pasajes (Mío vs. Referencia Colectivo)
+            </span>
+          </div>
+          <span className="text-[11px] text-zinc-400">
+            Reintegro 50% p/ encargada
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
+            <div className="text-[11px] text-zinc-400">Mi Gasto Real de Movilidad</div>
+            <div className="mt-0.5 text-lg font-bold text-rose-300">
+              {formatCurrency(stats.gastoColectivoTotal)}
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              Promedio: {formatCurrency(stats.promedioGastoMovilidadDia)}/día (cole, auto, nafta)
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
+            <div className="text-[11px] text-zinc-400">Referencia 100% Colectivo</div>
+            <div className="mt-0.5 text-lg font-bold text-zinc-100">
+              {formatCurrency(stats.referenciaColeTotal)}
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              Promedio: {formatCurrency(stats.promedioReferenciaColeDia)}/día (tarifa oficial)
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5">
+            <div className="text-[11px] text-emerald-300">Reintegro 50% de Pasaje</div>
+            <div className="mt-0.5 text-lg font-bold text-emerald-300">
+              {formatCurrency(stats.reintegro50Persona)}{' '}
+              <span className="text-xs font-normal text-emerald-200/80">
+                ({formatCurrency(stats.promedioReintegro50Dia)}/día)
+              </span>
+            </div>
+            <div className="text-[11px] text-emerald-200/80">
+              Cuadrilla (8): {formatCurrency(stats.reintegro50Cuadrilla)} · Libre + 50%:{' '}
+              <strong>{formatCurrency(stats.libreConReintegro50)}</strong>
             </div>
           </div>
         </div>

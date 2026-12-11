@@ -1,28 +1,33 @@
 export const DEFAULT_PRECIO_KG = 250;
 export const DEFAULT_INTEGRANTES = 8;
 export const DEFAULT_TRANSPORTE = 'Colectivo (Ida y vuelta)';
-export const DEFAULT_TRANSPORTE_COSTO = 2800;
+export const DEFAULT_TRANSPORTE_COSTO = 3000;
 
 export const CORTE_OPTIONS = [
   'Bajera',
-  'Segundo corte',
-  'Tercer corte',
+  '2° Corte',
+  '3° Corte',
   'Corona',
 ];
 
 export const TRANSPORTE_OPTIONS = [
-  { id: 'Colectivo (Ida y vuelta)', label: 'Colectivo (Ida y vuelta)', costo: 2800 },
-  { id: 'Colectivo (Solo ida)', label: 'Colectivo (Solo ida)', costo: 1400 },
-  { id: 'Moto 110', label: 'Moto 110', costo: 500 },
+  { id: 'Colectivo (Ida y vuelta)', label: 'Colectivo (Ida y vuelta)', costo: 3000 },
+  { id: 'Colectivo (Solo ida)', label: 'Colectivo (Solo ida)', costo: 1500 },
+  { id: 'Moto 110', label: 'Moto 110', costo: 2500 },
   { id: 'Sin gasto', label: 'Sin gasto', costo: 0 },
 ];
+
+export function getColeReferenciaByDate(fecha) {
+  if (fecha && fecha < '2026-12-11') return 2800;
+  return 3000;
+}
 
 export function getTransporteCosto(transporte) {
   const normalized = String(transporte || '').toLowerCase();
   const found = TRANSPORTE_OPTIONS.find((opt) => opt.id.toLowerCase() === normalized);
   if (found) return found.costo;
-  if (normalized.includes('solo ida')) return 1400;
-  if (normalized.includes('colectivo')) return 2800;
+  if (normalized.includes('solo ida')) return 1500;
+  if (normalized.includes('colectivo')) return 3000;
   return DEFAULT_TRANSPORTE_COSTO;
 }
 
@@ -140,6 +145,24 @@ export function computeCorteStats({ estufas = [], jornadas = [] }) {
 
   // 1. Sumar totales de boletas por corte para calcular promedio real kg/caja
   for (const e of estufas) {
+    if (Array.isArray(e.desglose_cortes) && e.desglose_cortes.length > 0) {
+      for (const seg of e.desglose_cortes) {
+        const corte = seg.corte || 'Sin corte';
+        const prev = acc.get(corte) || {
+          corte,
+          kilosEquipo: 0,
+          misKilos: 0,
+          boletaKg: 0,
+          boletaCajas: 0,
+          promedioKgCaja: 0,
+        };
+        prev.boletaKg += Number(seg.kg) || 0;
+        prev.boletaCajas += Number(seg.cajas) || 0;
+        acc.set(corte, prev);
+      }
+      continue;
+    }
+
     const corte = e.corte || 'Sin corte';
     const prev = acc.get(corte) || {
       corte,
@@ -216,9 +239,25 @@ export function computeCampaignAverages({ jornadas = [], adelantos = [], precioK
 
   const tuPagoTotal = Math.round(misKilosAcumulados * precioBase);
   const gastoColectivoTotal = jornadas.reduce((acc, j) => acc + (Number(j.gasto_viaje) || 0), 0);
+  const referenciaColeTotal = jornadas.reduce(
+    (acc, j) => acc + (Number(j.tarifa_cole_ref) || getColeReferenciaByDate(j.fecha)),
+    0
+  );
+  const reintegro50Persona = Math.round(referenciaColeTotal * 0.5);
+  const reintegro50Cuadrilla = jornadas.reduce(
+    (acc, j) =>
+      acc +
+      Math.round(
+        (Number(j.tarifa_cole_ref) || getColeReferenciaByDate(j.fecha)) *
+          0.5 *
+          (Number(j.integrantes_dia) || DEFAULT_INTEGRANTES)
+      ),
+    0
+  );
   const totalAdelantos = adelantos.reduce((acc, a) => acc + (Number(a.monto) || 0), 0);
   const libreEnMano = tuPagoTotal - gastoColectivoTotal - totalAdelantos;
   const libreTransporteTotal = tuPagoTotal - gastoColectivoTotal;
+  const libreConReintegro50 = libreEnMano + reintegro50Persona;
 
   return {
     totalDias,
@@ -229,13 +268,20 @@ export function computeCampaignAverages({ jornadas = [], adelantos = [], precioK
     kilosEquipoAcumulados,
     tuPagoTotal,
     gastoColectivoTotal,
+    referenciaColeTotal,
+    reintegro50Persona,
+    reintegro50Cuadrilla,
     totalAdelantos,
     libreEnMano,
+    libreConReintegro50,
     promedioCajasDia: totalDias > 0 ? Math.round((totalCajasAcumuladas / totalDias) * 10) / 10 : 0,
     promedioMisKilosDia: totalDias > 0 ? round2(misKilosAcumulados / totalDias) : 0,
     promedioEquipoKilosDia: totalDias > 0 ? round2(kilosEquipoAcumulados / totalDias) : 0,
     promedioPagoDia: totalDias > 0 ? Math.round(tuPagoTotal / totalDias) : 0,
     promedioLibreTransporteDia: totalDias > 0 ? Math.round(libreTransporteTotal / totalDias) : 0,
     promedioLibreDia: totalDias > 0 ? Math.round(libreEnMano / totalDias) : 0,
+    promedioGastoMovilidadDia: totalDias > 0 ? Math.round(gastoColectivoTotal / totalDias) : 0,
+    promedioReferenciaColeDia: totalDias > 0 ? Math.round(referenciaColeTotal / totalDias) : 0,
+    promedioReintegro50Dia: totalDias > 0 ? Math.round(reintegro50Persona / totalDias) : 0,
   };
 }
