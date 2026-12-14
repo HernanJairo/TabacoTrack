@@ -243,17 +243,29 @@ export function computeCampaignAverages({ jornadas = [], adelantos = [], precioK
     (acc, j) => acc + (Number(j.tarifa_cole_ref) || getColeReferenciaByDate(j.fecha)),
     0
   );
-  const reintegro50Persona = Math.round(referenciaColeTotal * 0.5);
-  const reintegro50Cuadrilla = jornadas.reduce(
+  const referenciaColeCuadrilla = jornadas.reduce(
     (acc, j) =>
       acc +
-      Math.round(
-        (Number(j.tarifa_cole_ref) || getColeReferenciaByDate(j.fecha)) *
-          0.5 *
-          (Number(j.integrantes_dia) || DEFAULT_INTEGRANTES)
-      ),
+      (Number(j.tarifa_cole_ref) || getColeReferenciaByDate(j.fecha)) *
+        (Number(j.integrantes_dia) || DEFAULT_INTEGRANTES),
     0
   );
+  let tramoViejoDias = 0;
+  let tramoViejoTotal = 0;
+  let tramoNuevoDias = 0;
+  let tramoNuevoTotal = 0;
+  for (const j of jornadas) {
+    const tarifa = Number(j.tarifa_cole_ref) || getColeReferenciaByDate(j.fecha);
+    if (tarifa <= 2800) {
+      tramoViejoDias += 1;
+      tramoViejoTotal += tarifa;
+    } else {
+      tramoNuevoDias += 1;
+      tramoNuevoTotal += tarifa;
+    }
+  }
+  const reintegro50Persona = Math.round(referenciaColeTotal * 0.5);
+  const reintegro50Cuadrilla = Math.round(referenciaColeCuadrilla * 0.5);
   const totalAdelantos = adelantos.reduce((acc, a) => acc + (Number(a.monto) || 0), 0);
   const libreEnMano = tuPagoTotal - gastoColectivoTotal - totalAdelantos;
   const libreTransporteTotal = tuPagoTotal - gastoColectivoTotal;
@@ -269,6 +281,11 @@ export function computeCampaignAverages({ jornadas = [], adelantos = [], precioK
     tuPagoTotal,
     gastoColectivoTotal,
     referenciaColeTotal,
+    referenciaColeCuadrilla,
+    tramoViejoDias,
+    tramoViejoTotal,
+    tramoNuevoDias,
+    tramoNuevoTotal,
     reintegro50Persona,
     reintegro50Cuadrilla,
     totalAdelantos,

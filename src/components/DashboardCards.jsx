@@ -172,7 +172,7 @@ export default function DashboardCards({
 
         <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
-            <div className="text-[11px] text-zinc-400">Mi Gasto Real de Movilidad</div>
+            <div className="text-[11px] text-zinc-400">Mi Gasto Personal de Movilidad</div>
             <div className="mt-0.5 text-lg font-bold text-rose-300">
               {formatCurrency(stats.gastoColectivoTotal)}
             </div>
@@ -182,12 +182,21 @@ export default function DashboardCards({
           </div>
 
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
-            <div className="text-[11px] text-zinc-400">Referencia 100% Colectivo</div>
+            <div className="text-[11px] text-zinc-400">Referencia General Colectivo</div>
             <div className="mt-0.5 text-lg font-bold text-zinc-100">
-              {formatCurrency(stats.referenciaColeTotal)}
+              {formatCurrency(stats.referenciaColeTotal)}{' '}
+              <span className="text-xs font-normal text-zinc-400">
+                ({formatCurrency(stats.promedioReferenciaColeDia)}/día)
+              </span>
             </div>
             <div className="text-[11px] text-zinc-500">
-              Promedio: {formatCurrency(stats.promedioReferenciaColeDia)}/día (tarifa oficial)
+              Cuadrilla (8): {formatCurrency(stats.referenciaColeCuadrilla)}
+            </div>
+            <div className="mt-0.5 text-[10px] text-zinc-500">
+              {stats.tramoViejoDias}d × $2.800 ({formatCurrency(stats.tramoViejoTotal)})
+              {stats.tramoNuevoDias > 0
+                ? ` + ${stats.tramoNuevoDias}d × $3.000 (${formatCurrency(stats.tramoNuevoTotal)})`
+                : ''}
             </div>
           </div>
 

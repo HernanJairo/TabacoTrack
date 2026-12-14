@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11-viernes",
+  "version": "2026-12-12-sabado",
   "config": {
     "precio_kg_actual": 250
   },
@@ -233,12 +233,95 @@
       "total_cajas_boleta": 30,
       "total_kg_boleta": 1192,
       "promedio_kg_caja": 39.73,
-      "cajas_acumuladas": 20,
-      "nota": "20/30 completadas (794.7 kg); faltan 10 cajas (397.3 kg).",
-      "updatedAt": "2026-12-11T21:50:36.000Z"
+      "cajas_acumuladas": 30,
+      "nota": "30/30 completadas (20 el 11/12 + 10 el 12/12).",
+      "updatedAt": "2026-12-14T02:51:20.000Z"
+    },
+    {
+      "id": "estufa-1-ord19",
+      "nro_orden": "0000019",
+      "estufa_nro": "1",
+      "corte": "2° Corte",
+      "variedad": "K 394",
+      "lote": "K",
+      "fecha_carga": "",
+      "fecha_entrega": "",
+      "total_cajas_boleta": 22,
+      "total_kg_boleta": 949,
+      "promedio_kg_caja": 43.14,
+      "cajas_acumuladas": 22,
+      "nota": "22/22 completadas el 12/12 (949.0 kg).",
+      "updatedAt": "2026-12-14T02:51:20.000Z"
+    },
+    {
+      "id": "estufa-1ital",
+      "nro_orden": "0000016",
+      "estufa_nro": "1° Ital.",
+      "corte": "2° Corte",
+      "variedad": "MB 59",
+      "lote": "K (Tabla C-D / F-G)",
+      "fecha_carga": "",
+      "fecha_entrega": "",
+      "total_cajas_boleta": 30,
+      "total_kg_boleta": 1233,
+      "promedio_kg_caja": 41.1,
+      "cajas_acumuladas": 14,
+      "nota": "14/30 completadas (575.4 kg); faltan 16 cajas (657.6 kg).",
+      "updatedAt": "2026-12-14T02:51:20.000Z"
     }
   ],
   "jornadas": [
+    {
+      "id": "jornada-2026-12-12",
+      "fecha": "2026-12-12",
+      "etiqueta_dia": "Sábado",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 3000,
+      "tarifa_cole_ref": 3000,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-2ital",
+          "estufa_nro": "2° Ital.",
+          "nro_orden": "0000017",
+          "corte": "2° Corte",
+          "cajas_hechas": 10,
+          "total_cajas_boleta": 30,
+          "promedio_kg_caja": 39.73,
+          "kilos_equipo_item": 397.3,
+          "cajas_acumuladas_post": 30
+        },
+        {
+          "estufa_id": "estufa-1-ord19",
+          "estufa_nro": "1",
+          "nro_orden": "0000019",
+          "corte": "2° Corte",
+          "cajas_hechas": 22,
+          "total_cajas_boleta": 22,
+          "promedio_kg_caja": 43.14,
+          "kilos_equipo_item": 949,
+          "cajas_acumuladas_post": 22
+        },
+        {
+          "estufa_id": "estufa-1ital",
+          "estufa_nro": "1° Ital.",
+          "nro_orden": "0000016",
+          "corte": "2° Corte",
+          "cajas_hechas": 14,
+          "total_cajas_boleta": 30,
+          "promedio_kg_caja": 41.1,
+          "kilos_equipo_item": 575.4,
+          "cajas_acumuladas_post": 14
+        }
+      ],
+      "total_cajas_dia": 46,
+      "kilos_equipo_dia": 1921.7,
+      "mis_kilos_dia": 240.21,
+      "ganancia_bruta_dia": 60053,
+      "notas": "100% 2° Corte — Cierre Estufa 2° Ital. (10/30, 397.3 kg) + Estufa 1 completa (22/22, 949.0 kg) + Estufa 1° Ital. inicio (14/30, 575.4 kg)",
+      "createdAt": "2026-12-14T02:51:20.000Z"
+    },
     {
       "id": "jornada-2026-12-11",
       "fecha": "2026-12-11",
