@@ -62,41 +62,45 @@ export default function DashboardCards({
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {/* Mis Kilos */}
+        {/* 1. Total Ganado Acumulado (Monto Bruto Puro) */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Mis Kilos Acumulados</span>
+            <span className="text-xs font-medium text-zinc-400">
+              Total Ganado Acumulado (${precioBase}/kg)
+            </span>
             <Scale className="h-4 w-4 text-emerald-400" />
           </div>
-          <div className="mt-1.5 text-2xl font-bold text-zinc-50">
-            {formatKg(stats.misKilosAcumulados)} kg
+          <div className="mt-1.5 text-2xl font-bold text-emerald-400">
+            {formatCurrency(stats.tuPagoTotal)}
           </div>
-          <p className="mt-1 text-xs text-zinc-400">
-            Equipo total:{' '}
-            <span className="font-semibold text-zinc-200">
-              {formatKg(stats.kilosEquipoAcumulados)} kg
-            </span>{' '}
-            · {stats.totalDias} {stats.totalDias === 1 ? 'jornada' : 'jornadas'}
+          <p className="mt-1.5 text-xs text-zinc-400">
+            <strong className="text-zinc-200">{formatKg(stats.misKilosAcumulados)} kg</strong>{' '}
+            tuyos ·{' '}
+            <strong className="text-zinc-200">{formatCurrency(stats.promedioPagoDia)}/día</strong>{' '}
+            ({stats.totalDias} {stats.totalDias === 1 ? 'jornada' : 'jornadas'})
           </p>
         </div>
 
-        {/* Saldo Pendiente a Cobrar */}
+        {/* 2. Cuenta Corriente: Adelantos vs. Saldo a Cobrar */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Saldo Pendiente a Cobrar</span>
+            <span className="text-xs font-medium text-zinc-400">
+              Cuenta Corriente: Adelantos vs. Saldo a Cobrar
+            </span>
             <Wallet className="h-4 w-4 text-sky-400" />
           </div>
           <div
             className={`mt-1.5 text-2xl font-bold ${
-              saldoPendienteCobrar >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              saldoPendienteCobrar >= 0 ? 'text-sky-300' : 'text-rose-400'
             }`}
           >
-            {formatCurrency(saldoPendienteCobrar)}
+            {formatCurrency(saldoPendienteCobrar)}{' '}
+            <span className="text-xs font-normal text-zinc-400">saldo a cobrar</span>
           </div>
-          <div className="mt-1.5 space-y-0.5 text-xs text-zinc-400">
+          <div className="mt-1.5 space-y-1 text-xs text-zinc-400">
             <div className="flex flex-wrap gap-x-3 gap-y-0.5">
               <span>
-                Total Acumulado (${precioBase}/kg):{' '}
+                Total Producido:{' '}
                 <strong className="text-zinc-200">{formatCurrency(stats.tuPagoTotal)}</strong>
               </span>
               <span>
@@ -104,10 +108,15 @@ export default function DashboardCards({
                 <strong className="text-rose-300">-{formatCurrency(stats.totalAdelantos)}</strong>
               </span>
             </div>
-            <div className="text-[11px] text-zinc-500">
-              Gasto Movilidad: -{formatCurrency(stats.gastoColectivoTotal)} · Libre en mano:{' '}
-              {formatCurrency(stats.libreEnMano)}
-            </div>
+            {adelantos.length > 0 && (
+              <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-zinc-500">
+                {adelantos.map((a) => (
+                  <span key={a.id}>
+                    • {a.fecha}: {formatCurrency(a.monto)} ({a.descripcion || a.concepto})
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -156,11 +165,10 @@ export default function DashboardCards({
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2.5">
             <div className="text-[11px] text-zinc-400">Promedio de Ganancia por Día</div>
             <div className="mt-0.5 text-lg font-bold text-sky-300">
-              {formatCurrency(stats.promedioLibreTransporteDia)} / día{' '}
-              <span className="text-xs font-normal text-zinc-400">libres</span>
+              {formatCurrency(stats.promedioPagoDia)} / día
             </div>
             <div className="text-[11px] text-zinc-500">
-              Antes de movilidad: {formatCurrency(stats.promedioPagoDia)} / día
+              Total producido: {formatCurrency(stats.tuPagoTotal)} (a ${precioBase}/kg)
             </div>
           </div>
         </div>
@@ -219,8 +227,7 @@ export default function DashboardCards({
               </span>
             </div>
             <div className="text-[11px] text-emerald-200/80">
-              Cuadrilla (8): {formatCurrency(stats.reintegro50Cuadrilla)} · Libre + 50%:{' '}
-              <strong>{formatCurrency(stats.libreConReintegro50)}</strong>
+              Cuadrilla (8): {formatCurrency(stats.reintegro50Cuadrilla)}
             </div>
           </div>
         </div>
