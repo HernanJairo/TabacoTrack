@@ -35,6 +35,8 @@ export default function DashboardCards({
 
   const gananciaSimulada = Math.round(stats.misKilosAcumulados * simPrecio);
   const extraRetroactivo = gananciaSimulada - stats.tuPagoTotal;
+  const saldoPendienteCobrar = stats.tuPagoTotal - stats.totalAdelantos;
+  const saldoPendienteSimulado = gananciaSimulada - stats.totalAdelantos;
 
   const kilosPorCorte = useMemo(
     () => computeCorteStats({ estufas, jornadas }),
@@ -78,26 +80,34 @@ export default function DashboardCards({
           </p>
         </div>
 
-        {/* Libre en Mano */}
+        {/* Saldo Pendiente a Cobrar */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Libre en Mano</span>
+            <span className="text-xs font-medium text-zinc-400">Saldo Pendiente a Cobrar</span>
             <Wallet className="h-4 w-4 text-sky-400" />
           </div>
           <div
             className={`mt-1.5 text-2xl font-bold ${
-              stats.libreEnMano >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              saldoPendienteCobrar >= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
-            {formatCurrency(stats.libreEnMano)}
+            {formatCurrency(saldoPendienteCobrar)}
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-400">
-            <span>
-              Tu Pago (${precioBase}/kg):{' '}
-              <strong className="text-zinc-200">{formatCurrency(stats.tuPagoTotal)}</strong>
-            </span>
-            <span>Gasto Colectivo: -{formatCurrency(stats.gastoColectivoTotal)}</span>
-            <span>Adelantos: -{formatCurrency(stats.totalAdelantos)}</span>
+          <div className="mt-1.5 space-y-0.5 text-xs text-zinc-400">
+            <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+              <span>
+                Total Acumulado (${precioBase}/kg):{' '}
+                <strong className="text-zinc-200">{formatCurrency(stats.tuPagoTotal)}</strong>
+              </span>
+              <span>
+                Adelantos Cobrados:{' '}
+                <strong className="text-rose-300">-{formatCurrency(stats.totalAdelantos)}</strong>
+              </span>
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              Gasto Movilidad: -{formatCurrency(stats.gastoColectivoTotal)} · Libre en mano:{' '}
+              {formatCurrency(stats.libreEnMano)}
+            </div>
           </div>
         </div>
       </div>
@@ -292,19 +302,29 @@ export default function DashboardCards({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-2.5 text-xs">
-          <div className="flex items-baseline gap-2">
-            <span className="text-zinc-400">Total simulado:</span>
-            <span className="text-base font-bold text-zinc-100">
-              {formatCurrency(gananciaSimulada)}
-            </span>
-            {extraRetroactivo !== 0 && (
-              <span
-                className={`font-semibold ${
-                  extraRetroactivo > 0 ? 'text-emerald-400' : 'text-rose-400'
-                }`}
-              >
-                ({extraRetroactivo > 0 ? '+' : ''}
-                {formatCurrency(extraRetroactivo)} extra retroactivo)
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div>
+              <span className="text-zinc-400">Total simulado: </span>
+              <span className="text-base font-bold text-zinc-100">
+                {formatCurrency(gananciaSimulada)}
+              </span>
+              {extraRetroactivo !== 0 && (
+                <span
+                  className={`ml-1.5 font-semibold ${
+                    extraRetroactivo > 0 ? 'text-emerald-400' : 'text-rose-400'
+                  }`}
+                >
+                  ({extraRetroactivo > 0 ? '+' : ''}
+                  {formatCurrency(extraRetroactivo)} extra)
+                </span>
+              )}
+            </div>
+            {stats.totalAdelantos > 0 && (
+              <span className="text-zinc-400">
+                Saldo pendiente:{' '}
+                <strong className="text-emerald-300">
+                  {formatCurrency(saldoPendienteSimulado)}
+                </strong>
               </span>
             )}
           </div>

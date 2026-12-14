@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12-sabado",
+  "version": "2026-12-12-sabado-adelanto",
   "config": {
     "precio_kg_actual": 250
   },
@@ -765,6 +765,16 @@
       "createdAt": "2026-12-02T18:00:00.000Z"
     }
   ],
-  "adelantos": [],
+  "adelantos": [
+    {
+      "id": "adelanto-2026-12-12",
+      "fecha": "2026-12-12",
+      "descripcion": "Adelanto sábado 12/12",
+      "concepto": "Adelanto sábado 12/12",
+      "monto": 500000,
+      "tipo": "adelanto",
+      "createdAt": "2026-12-14T02:58:29.000Z"
+    }
+  ],
   "cargas": []
 }

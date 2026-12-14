@@ -94,7 +94,9 @@ export default function AdelantosSection({ adelantos, onAddAdelanto, onDeleteAde
                   >
                     {item.tipo === 'mercaderia' ? 'Ración' : 'Adelanto'}
                   </span>
-                  <span className="truncate font-medium text-zinc-200">{item.descripcion}</span>
+                  <span className="truncate font-medium text-zinc-200">
+                    {item.descripcion || item.concepto}
+                  </span>
                 </div>
                 <span className="text-[11px] text-zinc-500">{item.fecha}</span>
               </div>
