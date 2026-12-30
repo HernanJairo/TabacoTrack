@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29-martes-adelanto",
+  "version": "2026-12-30-miercoles",
   "config": {
     "precio_kg_actual": 250
   },
@@ -589,12 +589,68 @@
       "total_cajas_boleta": 24,
       "total_kg_boleta": 1260,
       "promedio_kg_caja": 52.5,
-      "cajas_acumuladas": 8,
-      "nota": "8/24 completadas el 29/12 (420.0 kg); faltan 16 cajas (840.0 kg).",
-      "updatedAt": "2026-12-30T04:24:55.000Z"
+      "cajas_acumuladas": 24,
+      "nota": "24/24 completadas (8 el 29/12 + 16 el 30/12).",
+      "updatedAt": "2026-12-30T21:00:06.000Z"
+    },
+    {
+      "id": "estufa-11-ord40",
+      "nro_orden": "0000040",
+      "estufa_nro": "11",
+      "corte": "3° Corte",
+      "variedad": "K-394 / MB59",
+      "lote": "K/L (Tabla B-C/E-C-F)",
+      "fecha_carga": "2026-12-16",
+      "fecha_entrega": "2026-12-28",
+      "total_cajas_boleta": 32,
+      "total_kg_boleta": 1539,
+      "promedio_kg_caja": 48.09,
+      "cajas_acumuladas": 32,
+      "nota": "32/32 completadas el 30/12.",
+      "updatedAt": "2026-12-30T21:00:06.000Z"
     }
   ],
   "jornadas": [
+    {
+      "id": "jornada-2026-12-30",
+      "fecha": "2026-12-30",
+      "etiqueta_dia": "Miércoles",
+      "integrantes_dia": 8,
+      "transporte": "Colectivo (Ida y vuelta)",
+      "gasto_viaje": 3000,
+      "tarifa_cole_ref": 3000,
+      "precio_kg_aplicado": 250,
+      "items": [
+        {
+          "estufa_id": "estufa-18-ord31",
+          "estufa_nro": "18",
+          "nro_orden": "0000031",
+          "corte": "3° Corte",
+          "cajas_hechas": 16,
+          "total_cajas_boleta": 24,
+          "promedio_kg_caja": 52.5,
+          "kilos_equipo_item": 840,
+          "cajas_acumuladas_post": 24
+        },
+        {
+          "estufa_id": "estufa-11-ord40",
+          "estufa_nro": "11",
+          "nro_orden": "0000040",
+          "corte": "3° Corte",
+          "cajas_hechas": 32,
+          "total_cajas_boleta": 32,
+          "promedio_kg_caja": 48.09,
+          "kilos_equipo_item": 1539,
+          "cajas_acumuladas_post": 32
+        }
+      ],
+      "total_cajas_dia": 48,
+      "kilos_equipo_dia": 2379,
+      "mis_kilos_dia": 297.38,
+      "ganancia_bruta_dia": 74344,
+      "notas": "Cierre Estufa 18 (16/24, 840.0 kg) + Estufa 11 completa (32/32, 1539.0 kg)",
+      "createdAt": "2026-12-30T18:00:00.000Z"
+    },
     {
       "id": "jornada-2026-12-29",
       "fecha": "2026-12-29",
